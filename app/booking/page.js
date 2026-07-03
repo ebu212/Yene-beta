@@ -1,183 +1,394 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { supabase } from "../supabaseClient";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 
+const WEEKDAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const MONTH_OPTIONS = [1,2,3,4,6];
+
+function zoneDiff(z1, z2) {
+  if (!z1 || !z2) return null;
+  return Math.abs(z1 - z2);
+}
+
+function transportFee(diff) {
+  if (diff === null) return null;
+  if (diff === 0) return 50;
+  if (diff === 1) return 100;
+  return 150;
+}
+
 function BookingForm() {
   const [tutor, setTutor] = useState(null);
-  const [date, setDate] = useState("");
-  const [time, setTime] = useState("");
+  const [student, setStudent] = useState(null);
+  const [fetching, setFetching] = useState(true);
+
+  // Wizard steps: 0=subjects, 1=session type, 2=days, 3=time, 4=duration, 5=confirm
+  const [step, setStep] = useState(0);
+  const [selectedSubjects, setSelectedSubjects] = useState([]);
   const [sessionType, setSessionType] = useState("");
+  const [selectedDays, setSelectedDays] = useState([]);
+  const [time, setTime] = useState("");
+  const [months, setMonths] = useState(1);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [selectedSubjects, setSelectedSubjects] = useState([]);
   const [success, setSuccess] = useState(false);
   const searchParams = useSearchParams();
   const tutorId = searchParams.get("tutorId");
 
   useEffect(() => {
-    const fetchTutor = async () => {
-      const { data } = await supabase
-        .from("tutor_profiles")
-        .select("*, users(full_name)")
-        .eq("id", tutorId)
-        .single();
-      setTutor(data);
+    const fetchData = async () => {
+      setFetching(true);
+      const userId = localStorage.getItem("user_id");
+      const [{ data: tutorData }, { data: studentData }] = await Promise.all([
+        supabase.from("tutor_profiles").select("*, users(full_name)").eq("id", tutorId).single(),
+        supabase.from("students").select("*, users(full_name)").eq("user_id", userId).single(),
+      ]);
+      setTutor(tutorData);
+      setStudent(studentData);
+      setFetching(false);
     };
-    if (tutorId) fetchTutor();
+    if (tutorId) fetchData();
   }, [tutorId]);
 
-  const handleBooking = async () => {
-    if (!selectedSubjects.length || !date || !time || !sessionType) {
-      setError("Please fill in all fields and select at least one subject.");
-      return;
-    }
+  const sessionsPerMonth = useMemo(() => selectedDays.length * 4, [selectedDays]);
+  const totalSessions = useMemo(() => sessionsPerMonth * months, [sessionsPerMonth, months]);
+  const diff = useMemo(() => zoneDiff(student?.zone, tutor?.zone), [student, tutor]);
+  const tFee = useMemo(() => sessionType === "online" ? 0 : (diff !== null ? transportFee(diff) : null), [sessionType, diff]);
+  const monthlyTuition = useMemo(() => sessionsPerMonth * (tutor?.hourly_rate || 0), [sessionsPerMonth, tutor]);
+  const monthlyTotal = useMemo(() => monthlyTuition + (tFee || 0), [monthlyTuition, tFee]);
+  const grandTotal = useMemo(() => monthlyTotal * months, [monthlyTotal, months]);
 
+  const toggleDay = (day) => setSelectedDays(prev => prev.includes(day) ? prev.filter(d => d !== day) : [...prev, day]);
+  const toggleSubject = (s) => setSelectedSubjects(prev => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s]);
+
+  const TOTAL_STEPS = 5; // 0-4, step 5 = success
+
+  const next = () => {
+    setError("");
+    if (step === 0 && !selectedSubjects.length) { setError("Please select at least one subject."); return; }
+    if (step === 1 && !sessionType) { setError("Please select a session type."); return; }
+    if (step === 2 && selectedDays.length === 0) { setError("Please select at least one day per week."); return; }
+    if (step === 3 && !time) { setError("Please select a session time."); return; }
+    if (step === 4) { handleBooking(); return; }
+    setStep(s => s + 1);
+  };
+
+  const handleBooking = async () => {
     setLoading(true);
     setError("");
-
     const studentUserId = localStorage.getItem("user_id");
+    const { data: studentRow } = await supabase.from("students").select("id").eq("user_id", studentUserId).single();
+    const now = new Date();
+    const anchor = new Date(now);
+    anchor.setDate(now.getDate() + ((1 + 7 - now.getDay()) % 7 || 7));
+    const [h, m] = time.split(":").map(Number);
+    anchor.setHours(h, m, 0, 0);
 
-    const { data: studentData } = await supabase
-      .from("students")
-      .select("id")
-      .eq("user_id", studentUserId)
-      .single();
+    // Build the insert payload — duration_months may not exist in all deployments
+    // so we try with it first; if the column is missing the error will be shown to the user
+    const bookingPayload = {
+      student_id: studentRow?.id,
+      tutor_id: tutorId,
+      subject: selectedSubjects.join(", "),
+      grade_level: tutor?.grade_levels?.[0],
+      session_type: sessionType,
+      hourly_rate: tutor?.hourly_rate,
+      date_time: anchor.toISOString(),
+      session_days: selectedDays,
+      sessions_per_month: sessionsPerMonth,
+      monthly_total: monthlyTotal,
+      transport_fee: sessionType === "online" ? 0 : (tFee || 0),
+      duration_months: months,
+      total_sessions: totalSessions,
+      grand_total: grandTotal,
+    };
 
-    const dateTime = new Date(`${date}T${time}`).toISOString();
+    let { error: bookingErr } = await supabase.from("bookings").insert([bookingPayload]);
 
-    const { error } = await supabase
-      .from("bookings")
-      .insert([{
-        student_id: studentData?.id,
-        tutor_id: tutorId,
-        subject: selectedSubjects.join(", "),
-        grade_level: tutor?.grade_levels?.[0],
-        session_type: sessionType,
-        hourly_rate: tutor?.hourly_rate,
-        date_time: dateTime,
+    // If duration_months column doesn't exist yet, retry without it
+    if (bookingErr?.message?.includes("duration_months")) {
+      const { duration_months, ...payloadWithout } = bookingPayload;
+      const retry = await supabase.from("bookings").insert([payloadWithout]);
+      bookingErr = retry.error;
+    }
+
+    if (bookingErr) { setError(bookingErr.message); setLoading(false); return; }
+
+    const { data: tutorUserRow } = await supabase.from("tutor_profiles").select("user_id").eq("id", tutorId).single();
+    if (tutorUserRow?.user_id) {
+      await supabase.from("notifications").insert([{
+        user_id: tutorUserRow.user_id,
+        type: "booking_request",
+        title: "New booking request",
+        body: `${student?.users?.full_name || "A student"} wants to book ${selectedSubjects.join(", ")}`,
       }]);
-
-    if (error) {
-      setError(error.message);
-      setLoading(false);
-      return;
     }
 
     setSuccess(true);
     setLoading(false);
   };
 
-  if (success) {
-    return (
-      <main style={{ minHeight: "100vh", background: "#F5ECD7", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-        <div style={{ background: "#fff", borderRadius: 20, padding: "40px 24px", maxWidth: 400, width: "100%", textAlign: "center", boxShadow: "0 8px 32px rgba(0,0,0,0.1)" }}>
-          <div style={{ width: 70, height: 70, borderRadius: "50%", background: "#ECFDF5", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px", fontSize: 32 }}>
-            ✅
+  const stepInfo = [
+    { icon: "📚", title: "What do you need help with?", subtitle: "Select one or more subjects" },
+    { icon: "💻", title: "How will you meet?", subtitle: "Choose your session format" },
+    { icon: "📅", title: "Which days work for you?", subtitle: "Each day = ~4 sessions/month" },
+    { icon: "🕐", title: "What time each session?", subtitle: "Tutor's availability shown below" },
+    { icon: "📆", title: "How long is your plan?", subtitle: "Choose number of months" },
+  ];
+
+  if (fetching) return (
+    <main style={{ minHeight:"100vh", background:"linear-gradient(160deg, #0a6648 0%, #c8d9c2 100%)", display:"flex", alignItems:"center", justifyContent:"center" }}>
+      <p style={{ color:"#fff", fontSize:15 }}>Loading tutor details…</p>
+    </main>
+  );
+
+  if (success) return (
+    <main style={{ minHeight:"100vh", background:"linear-gradient(160deg, #0a6648 0%, #c8d9c2 100%)", display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
+      <div style={{ width:"100%", maxWidth:400, textAlign:"center" }}>
+        <div style={{ fontSize:80, marginBottom:20 }}>🎉</div>
+        <h1 style={{ color:"#fff", fontSize:28, fontWeight:700, margin:"0 0 12px" }}>Booking Sent!</h1>
+        <p style={{ color:"rgba(255,255,255,0.8)", fontSize:15, margin:"0 0 28px", lineHeight:1.6 }}>Your {months}-month plan has been sent to {tutor?.users?.full_name}. They'll confirm soon.</p>
+        <div style={{ background:"rgba(255,255,255,0.15)", borderRadius:16, padding:"18px 20px", marginBottom:24, textAlign:"left" }}>
+          <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
+            <span style={{ fontSize:13, color:"rgba(255,255,255,0.7)" }}>Plan duration</span>
+            <span style={{ fontSize:13, fontWeight:700, color:"#fff" }}>{months} month{months>1?"s":""}</span>
           </div>
-          <h2 style={{ fontSize: 22, fontWeight: 600, color: "#064E3B", margin: "0 0 10px" }}>Booking Requested!</h2>
-          <p style={{ fontSize: 14, color: "#888", margin: "0 0 28px", lineHeight: 1.6 }}>Your request has been sent to the tutor. You will be notified once they accept.</p>
-          
-            <a href="/student-dashboard?tab=profile"
-            style={{ display: "block", background: "#064E3B", color: "#fff", borderRadius: 10, padding: "14px", fontSize: 15, fontWeight: 500, textDecoration: "none" }}>
-            View My Bookings
-          </a>
+          <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
+            <span style={{ fontSize:13, color:"rgba(255,255,255,0.7)" }}>Sessions</span>
+            <span style={{ fontSize:13, fontWeight:700, color:"#fff" }}>{sessionsPerMonth}/month · {totalSessions} total</span>
+          </div>
+          <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
+            <span style={{ fontSize:13, color:"rgba(255,255,255,0.7)" }}>Days</span>
+            <span style={{ fontSize:13, fontWeight:700, color:"#fff" }}>{selectedDays.join(", ")}</span>
+          </div>
+          <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
+            <span style={{ fontSize:13, color:"rgba(255,255,255,0.7)" }}>Monthly cost</span>
+            <span style={{ fontSize:13, fontWeight:700, color:"#fff" }}>{monthlyTotal.toLocaleString()} ETB</span>
+          </div>
+          <div style={{ height:1, background:"rgba(255,255,255,0.2)", margin:"10px 0" }}/>
+          <div style={{ display:"flex", justifyContent:"space-between" }}>
+            <span style={{ fontSize:14, fontWeight:700, color:"rgba(255,255,255,0.9)" }}>Total ({months} mo)</span>
+            <span style={{ fontSize:20, fontWeight:800, color:"#fff" }}>{grandTotal.toLocaleString()} ETB</span>
+          </div>
         </div>
-      </main>
-    );
-  }
+        <a href="/student-dashboard?tab=profile"
+          style={{ display:"block", background:"#fff", color:"#064E3B", borderRadius:14, padding:"16px", fontSize:16, fontWeight:700, textDecoration:"none" }}>
+          View My Lessons →
+        </a>
+      </div>
+    </main>
+  );
 
   return (
-    <main className="min-h-screen bg-[#F5ECD7] py-8 px-4">
-      <div className="max-w-lg mx-auto">
+    <main style={{ minHeight:"100vh", background:"linear-gradient(160deg, #0a6648 0%, #c8d9c2 100%)", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"24px 16px", fontFamily:"system-ui,sans-serif" }}>
+      <style>{`
+        @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+        @keyframes drift{0%{transform:translateY(0)}50%{transform:translateY(-14px)}100%{transform:translateY(0)}}
+        @keyframes twinkle{0%,100%{opacity:0.3}50%{opacity:0.8}}
+        .slide-in{animation:fadeUp 0.4s ease both;}
+      `}</style>
 
-        <div style={{ background: "#064E3B", borderRadius: 16, padding: "20px 24px", marginBottom: 20 }}>
-          <h1 style={{ color: "#fff", fontSize: 22, fontWeight: 600, margin: "0 0 4px" }}>Book a Session</h1>
-          {tutor && (
-            <p style={{ color: "rgba(255,255,255,0.75)", fontSize: 14, margin: 0 }}>with {tutor.users?.full_name}</p>
-          )}
+      {/* Decorative blobs */}
+      <div style={{ position:"fixed",width:220,height:220,borderRadius:"50%",background:"rgba(255,255,255,0.06)",filter:"blur(30px)",top:-60,left:-50,animation:"drift 9s ease-in-out infinite",pointerEvents:"none" }}/>
+      <div style={{ position:"fixed",width:160,height:160,borderRadius:"50%",background:"rgba(217,119,6,0.1)",filter:"blur(24px)",bottom:80,right:-40,animation:"drift 7s ease-in-out infinite reverse",pointerEvents:"none" }}/>
+      {["7%,55%","88%,38%","50%,4%","82%,72%"].map((pos,i)=>(
+        <div key={i} style={{ position:"fixed",top:pos.split(",")[1],left:pos.split(",")[0],animation:`twinkle ${2+i*0.5}s ease-in-out infinite ${i*0.4}s`,fontSize:i%2===0?14:10,color:i%3===0?"#D97706":"rgba(255,255,255,0.6)",pointerEvents:"none" }}>★</div>
+      ))}
+
+      <div style={{ width:"100%", maxWidth:400 }}>
+        {/* Back button */}
+        <button onClick={() => window.history.back()}
+          style={{ display:"flex",alignItems:"center",gap:8,background:"rgba(255,255,255,0.15)",border:"1px solid rgba(255,255,255,0.25)",borderRadius:30,padding:"8px 16px",color:"#fff",fontSize:13,fontWeight:600,cursor:"pointer",marginBottom:20,backdropFilter:"blur(4px)" }}>
+          ← Back
+        </button>
+
+        {/* Tutor header */}
+        <div style={{ textAlign:"center", marginBottom:20 }}>
+          <div style={{ width:64, height:64, borderRadius:"50%", background:"rgba(255,255,255,0.2)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:28, fontWeight:700, color:"#fff", margin:"0 auto 10px" }}>
+            {tutor?.users?.full_name?.charAt(0)}
+          </div>
+          <p style={{ color:"rgba(255,255,255,0.6)", fontSize:12, margin:"0 0 2px", textTransform:"uppercase", letterSpacing:0.5 }}>Booking with</p>
+          <h2 style={{ color:"#fff", fontSize:20, fontWeight:700, margin:"0 0 4px", display:"flex", alignItems:"center", justifyContent:"center", gap:6 }}>
+            {tutor?.users?.full_name}
+            {tutor?.verified && <span title="Verified tutor" style={{ fontSize:16 }}>🛡️</span>}
+          </h2>
+          <p style={{ color:"rgba(255,255,255,0.55)", fontSize:13, margin:0 }}>{tutor?.hourly_rate} ETB/hr</p>
         </div>
 
-        <div className="bg-white rounded-xl shadow-md p-6">
-          {error && <p style={{ color: "#dc2626", fontSize: 13, marginBottom: 16 }}>{error}</p>}
+        {/* Progress bar */}
+        <div style={{ marginBottom:20 }}>
+          <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
+            <p style={{ color:"rgba(255,255,255,0.65)", fontSize:12, margin:0 }}>Step {step+1} of {TOTAL_STEPS}</p>
+            <p style={{ color:"rgba(255,255,255,0.65)", fontSize:12, margin:0 }}>{Math.round(((step+1)/TOTAL_STEPS)*100)}%</p>
+          </div>
+          <div style={{ background:"rgba(255,255,255,0.2)", borderRadius:10, height:5, overflow:"hidden" }}>
+            <div style={{ background:"#fff", height:"100%", width:`${((step+1)/TOTAL_STEPS)*100}%`, borderRadius:10, transition:"width 0.4s ease" }}/>
+          </div>
+        </div>
 
-          {tutor?.availability && Object.keys(tutor.availability).filter(d => tutor.availability[d]).length > 0 && (
-            <div style={{ background: "#F5ECD7", borderRadius: 12, padding: "12px 16px", marginBottom: 16 }}>
-              <p style={{ fontSize: 13, fontWeight: 600, color: "#064E3B", margin: "0 0 8px" }}>Tutor Availability</p>
-              {Object.entries(tutor.availability)
-                .filter(([_, v]) => v)
-                .map(([day, times]) => (
-                  <div key={day} style={{ display: "flex", justifyContent: "space-between", padding: "4px 0" }}>
-                    <p style={{ fontSize: 13, color: "#064E3B", margin: 0 }}>{day}</p>
-                    <p style={{ fontSize: 13, color: "#888", margin: 0 }}>{times.from} — {times.to}</p>
-                  </div>
-                ))}
+        {/* Card */}
+        <div className="slide-in" style={{ background:"#fff", borderRadius:20, padding:"24px 20px", boxShadow:"0 8px 32px rgba(0,0,0,0.12)" }}>
+          <div style={{ textAlign:"center", marginBottom:20 }}>
+            <div style={{ fontSize:40, marginBottom:10 }}>{stepInfo[step].icon}</div>
+            <h3 style={{ fontSize:18, fontWeight:700, color:"#064E3B", margin:"0 0 4px" }}>{stepInfo[step].title}</h3>
+            <p style={{ fontSize:13, color:"#888", margin:0 }}>{stepInfo[step].subtitle}</p>
+          </div>
+
+          {error && (
+            <div style={{ background:"#fef2f2", border:"1px solid #fecaca", borderRadius:10, padding:"10px 14px", marginBottom:14 }}>
+              <p style={{ color:"#dc2626", fontSize:13, margin:0 }}>{error}</p>
             </div>
           )}
 
-          <div className="mb-4">
-            <label className="block text-gray-700 font-medium mb-2">Subjects for this session</label>
-            <div className="flex flex-wrap gap-2">
-              {tutor?.subjects?.map((subject) => (
-                <button
-                  key={subject}
-                  onClick={() => {
-                    if (selectedSubjects.includes(subject)) {
-                      setSelectedSubjects(selectedSubjects.filter((s) => s !== subject));
-                    } else {
-                      setSelectedSubjects([...selectedSubjects, subject]);
-                    }
-                  }}
-                  className={`px-4 py-2 rounded-full border text-sm ${selectedSubjects.includes(subject) ? "bg-[#064E3B] text-white" : "border-[#064E3B] text-[#064E3B]"}`}>
-                  {subject}
+          {/* Step 0 — Subjects */}
+          {step === 0 && (
+            <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
+              {tutor?.subjects?.map(s => (
+                <button key={s} onClick={() => toggleSubject(s)}
+                  style={{ padding:"10px 16px", borderRadius:20, border:`1.5px solid ${selectedSubjects.includes(s)?"#064E3B":"#e5e7eb"}`, background:selectedSubjects.includes(s)?"#064E3B":"#fff", color:selectedSubjects.includes(s)?"#fff":"#444", fontSize:13, fontWeight:500, cursor:"pointer", transition:"all 0.2s" }}>
+                  {s}
                 </button>
               ))}
             </div>
-          </div>
+          )}
 
-          <div className="mb-4">
-            <label className="block text-gray-700 font-medium mb-2">Session Type</label>
-            <div className="flex gap-4">
-              <button
-                onClick={() => setSessionType("online")}
-                className={`flex-1 py-2 rounded-lg border ${sessionType === "online" ? "bg-[#064E3B] text-white" : "border-[#064E3B] text-[#064E3B]"}`}>
-                Online
-              </button>
-              <button
-                onClick={() => setSessionType("face_to_face")}
-                className={`flex-1 py-2 rounded-lg border ${sessionType === "face_to_face" ? "bg-[#064E3B] text-white" : "border-[#064E3B] text-[#064E3B]"}`}>
-                Face to Face
-              </button>
+          {/* Step 1 — Session Type */}
+          {step === 1 && (
+            <div>
+              {tutor?.sub_city && (
+                <div style={{ background:"#F0FDF4", borderRadius:10, padding:"10px 14px", marginBottom:16, display:"flex", gap:10, alignItems:"center" }}>
+                  <span style={{ fontSize:16 }}>📍</span>
+                  <div>
+                    <p style={{ fontSize:13, fontWeight:600, color:"#064E3B", margin:0 }}>Tutor is in {tutor.sub_city} (Zone {tutor.zone})</p>
+                    {student?.sub_city && <p style={{ fontSize:12, color:"#555", margin:"2px 0 0" }}>You are in {student.sub_city} (Zone {student.zone})</p>}
+                  </div>
+                </div>
+              )}
+              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10 }}>
+                {[
+                  { id:"online", label:"💻 Online", sub:"No transport fee" },
+                  { id:"face_to_face", label:"📍 Face to Face", sub:`${tFee !== null ? tFee + " ETB transport" : "Transport fee applies"}` },
+                ].map(opt => (
+                  <button key={opt.id} onClick={() => setSessionType(opt.id)}
+                    style={{ padding:"16px 12px", borderRadius:14, border:`2px solid ${sessionType===opt.id?"#064E3B":"#e5e7eb"}`, background:sessionType===opt.id?"#064E3B":"#fafafa", color:sessionType===opt.id?"#fff":"#444", fontSize:13, fontWeight:600, cursor:"pointer", textAlign:"center", transition:"all 0.2s" }}>
+                    <div>{opt.label}</div>
+                    <div style={{ fontSize:11, opacity:0.75, marginTop:4, fontWeight:400 }}>{opt.sub}</div>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
-          <div className="mb-4">
-            <label className="block text-gray-700 font-medium mb-2">Date</label>
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-              className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:border-[#064E3B] text-gray-900"
-            />
-          </div>
+          {/* Step 2 — Days */}
+          {step === 2 && (
+            <div>
+              {tutor?.availability && Object.keys(tutor.availability).filter(d => tutor.availability[d]).length > 0 && (
+                <div style={{ background:"#F0FDF4", borderRadius:10, padding:"10px 14px", marginBottom:14 }}>
+                  <p style={{ fontSize:12, fontWeight:700, color:"#064E3B", margin:"0 0 8px" }}>Tutor available on:</p>
+                  {Object.entries(tutor.availability).filter(([_,v])=>v).map(([day,times])=>(
+                    <div key={day} style={{ display:"flex", justifyContent:"space-between", padding:"2px 0" }}>
+                      <span style={{ fontSize:12, color:"#444" }}>{day}</span>
+                      <span style={{ fontSize:12, color:"#888" }}>{times.from} — {times.to}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
+                {WEEKDAYS.map(day => {
+                  const active = selectedDays.includes(day);
+                  const tutorAvail = tutor?.availability?.[day];
+                  return (
+                    <button key={day} onClick={() => toggleDay(day)}
+                      style={{ padding:"9px 14px", borderRadius:20, border:`1.5px solid ${active?"#064E3B":tutorAvail?"#D97706":"#e5e7eb"}`, background:active?"#064E3B":tutorAvail?"#FEF9C3":"#fafafa", color:active?"#fff":tutorAvail?"#713F12":"#999", fontSize:13, fontWeight:active?700:500, cursor:"pointer", transition:"all 0.18s" }}>
+                      {day.slice(0,3)}{tutorAvail&&!active&&<span style={{ fontSize:9, marginLeft:4, opacity:0.8 }}>✓</span>}
+                    </button>
+                  );
+                })}
+              </div>
+              {selectedDays.length > 0 && (
+                <div style={{ marginTop:12, background:"#F0FDF4", borderRadius:10, padding:"10px 14px" }}>
+                  <p style={{ fontSize:13, color:"#065F46", margin:0, fontWeight:600 }}>
+                    {selectedDays.length} day{selectedDays.length>1?"s":""}/week = <strong>{sessionsPerMonth} sessions/month</strong>
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
 
-          <div className="mb-6">
-            <label className="block text-gray-700 font-medium mb-2">Time</label>
-            <input
-              type="time"
-              value={time}
-              onChange={(e) => setTime(e.target.value)}
-              className="w-full border rounded-lg px-4 py-2 focus:outline-none focus:border-[#064E3B] text-gray-900"
-            />
-          </div>
+          {/* Step 3 — Time */}
+          {step === 3 && (
+            <div>
+              <div style={{ display:"flex", alignItems:"center", border:"1px solid #e5e7eb", borderRadius:12, padding:"14px 16px", gap:12 }}>
+                <span style={{ fontSize:22 }}>🕐</span>
+                <div>
+                  <p style={{ fontSize:11, color:"#888", margin:"0 0 4px", textTransform:"uppercase", letterSpacing:0.5 }}>Session time</p>
+                  <input type="time" value={time} onChange={e => setTime(e.target.value)}
+                    style={{ border:"none", outline:"none", fontSize:18, fontWeight:600, color:"#064E3B", background:"transparent" }}/>
+                </div>
+              </div>
+              <p style={{ fontSize:12, color:"#888", margin:"10px 0 0", textAlign:"center" }}>This time applies to all your selected days each week</p>
+            </div>
+          )}
 
-          <button
-            onClick={handleBooking}
-            disabled={loading}
-            className="w-full bg-[#064E3B] text-white py-3 rounded-lg font-medium hover:bg-[#043D2E] disabled:opacity-50">
-            {loading ? "Booking..." : "Confirm Booking"}
-          </button>
+          {/* Step 4 — Duration */}
+          {step === 4 && (
+            <div>
+              <p style={{ fontSize:13, color:"#888", margin:"0 0 16px" }}>How many months do you want to commit to?</p>
+              <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:10, marginBottom:20 }}>
+                {MONTH_OPTIONS.map(m => (
+                  <button key={m} onClick={() => setMonths(m)}
+                    style={{ padding:"16px 8px", borderRadius:14, border:`2px solid ${months===m?"#064E3B":"#e5e7eb"}`, background:months===m?"#064E3B":"#fafafa", color:months===m?"#fff":"#444", fontSize:14, fontWeight:700, cursor:"pointer", textAlign:"center", transition:"all 0.2s" }}>
+                    {m} mo{m===1?"":"s"}
+                  </button>
+                ))}
+              </div>
+
+              <div style={{ background:"#064E3B", borderRadius:14, padding:"16px 18px" }}>
+                <p style={{ color:"rgba(255,255,255,0.6)", fontSize:11, textTransform:"uppercase", letterSpacing:0.5, margin:"0 0 12px" }}>Your Plan Summary</p>
+                <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
+                  <span style={{ color:"rgba(255,255,255,0.7)", fontSize:13 }}>{sessionsPerMonth} sessions × {tutor?.hourly_rate} ETB</span>
+                  <span style={{ color:"#fff", fontSize:13, fontWeight:600 }}>{monthlyTuition.toLocaleString()} ETB/mo</span>
+                </div>
+                {sessionType === "face_to_face" && tFee !== null && (
+                  <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
+                    <span style={{ color:"rgba(255,255,255,0.7)", fontSize:13 }}>Transport fee</span>
+                    <span style={{ color:"#D97706", fontSize:13, fontWeight:600 }}>{tFee} ETB/mo</span>
+                  </div>
+                )}
+                {sessionType === "online" && (
+                  <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
+                    <span style={{ color:"rgba(255,255,255,0.7)", fontSize:13 }}>Transport fee</span>
+                    <span style={{ color:"#6EE7B7", fontSize:13, fontWeight:600 }}>0 ETB</span>
+                  </div>
+                )}
+                <div style={{ height:1, background:"rgba(255,255,255,0.15)", margin:"10px 0" }}/>
+                <div style={{ display:"flex", justifyContent:"space-between", marginBottom:4 }}>
+                  <span style={{ color:"rgba(255,255,255,0.85)", fontSize:13, fontWeight:600 }}>{monthlyTotal.toLocaleString()} ETB/month × {months}</span>
+                  <span style={{ color:"#fff", fontSize:18, fontWeight:800 }}>{grandTotal.toLocaleString()} ETB</span>
+                </div>
+                <p style={{ color:"rgba(255,255,255,0.4)", fontSize:11, margin:"4px 0 0" }}>
+                  {totalSessions} total sessions · {(grandTotal/totalSessions).toFixed(0)} ETB each
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Nav buttons */}
+          <div style={{ display:"flex", gap:10, marginTop:22 }}>
+            {step > 0 && (
+              <button onClick={() => { setStep(s=>s-1); setError(""); }}
+                style={{ flex:1, background:"#f5f5f5", color:"#444", border:"none", borderRadius:12, padding:"13px", fontSize:14, fontWeight:500, cursor:"pointer" }}>
+                ← Back
+              </button>
+            )}
+            <button onClick={next} disabled={loading}
+              style={{ flex:2, background:loading?"#aaa":"#064E3B", color:"#fff", border:"none", borderRadius:12, padding:"13px", fontSize:15, fontWeight:700, cursor:loading?"not-allowed":"pointer", transition:"background 0.2s" }}>
+              {loading ? "Sending…" : step === 4 ? `Confirm — ${grandTotal.toLocaleString()} ETB` : "Next →"}
+            </button>
+          </div>
         </div>
       </div>
     </main>
@@ -186,7 +397,7 @@ function BookingForm() {
 
 export default function BookingPage() {
   return (
-    <Suspense fallback={<p className="text-center mt-20 text-gray-500">Loading...</p>}>
+    <Suspense fallback={<p style={{ textAlign:"center", marginTop:80, color:"#888" }}>Loading…</p>}>
       <BookingForm />
     </Suspense>
   );

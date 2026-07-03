@@ -15,6 +15,25 @@ const SUBJECTS = [
   { name:"Amharic", icon:"🇪🇹" },
 ];
 
+const SUB_CITIES = [
+  "Addis Ketema","Akaky Kaliti","Arada","Bole","Gullele",
+  "Kirkos","Kolfe Keranio","Lideta","Nifas Silk-Lafto","Yeka","Lemi Kura","Cherkos"
+];
+
+// Zone assignment for Addis Ababa sub-cities
+// Zone 1 = Central, Zone 2 = Mid-ring, Zone 3 = Outer
+const ZONE_MAP = {
+  "Arada": 1, "Kirkos": 1, "Lideta": 1, "Addis Ketema": 1,
+  "Bole": 2, "Yeka": 2, "Kolfe Keranio": 2, "Gullele": 2, "Cherkos": 2,
+  "Nifas Silk-Lafto": 3, "Akaky Kaliti": 3, "Lemi Kura": 3,
+};
+
+const ZONE_INFO = [
+  { zone: 1, label: "Zone 1 — Central", desc: "Arada, Kirkos, Lideta, Addis Ketema", color: "#ECFDF5", border: "#6EE7B7", text: "#065F46" },
+  { zone: 2, label: "Zone 2 — Mid-ring", desc: "Bole, Yeka, Kolfe Keranio, Gullele", color: "#FEF9C3", border: "#FDE047", text: "#713F12" },
+  { zone: 3, label: "Zone 3 — Outer", desc: "Nifas Silk-Lafto, Akaky Kaliti, Lemi Kura", color: "#FFF1F2", border: "#FECDD3", text: "#9F1239" },
+];
+
 export default function StudentProfileSetup() {
   const [step, setStep] = useState(0);
   const [gradeLevel, setGradeLevel] = useState("");
@@ -24,13 +43,20 @@ export default function StudentProfileSetup() {
   const [parentName, setParentName] = useState("");
   const [parentPhone, setParentPhone] = useState("");
   const [note, setNote] = useState("");
+  const [subCity, setSubCity] = useState("");
+  const [zone, setZone] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const router = useRouter();
 
-  const totalSteps = 5;
+  const totalSteps = 6; // 0=welcome, 1=grade, 2=subjects, 3=info, 4=location, 5=parent → then success
 
   const toggleSubject = (s) => setSubjects(prev => prev.includes(s) ? prev.filter(x => x !== s) : [...prev, s]);
+
+  const handleSubCitySelect = (city) => {
+    setSubCity(city);
+    setZone(ZONE_MAP[city] || null);
+  };
 
   const next = () => {
     setError("");
@@ -38,9 +64,10 @@ export default function StudentProfileSetup() {
     if (step === 2 && subjects.length === 0) { setError("Please select at least one subject."); return; }
     if (step === 3 && (!age || !schoolName)) { setError("Please fill in all fields."); return; }
     if (step === 3 && (isNaN(age) || age < 5 || age > 25)) { setError("Please enter a valid age between 5 and 25."); return; }
-    if (step === 4 && (!parentName || !parentPhone)) { setError("Please fill in parent/guardian details."); return; }
-    if (step === 4 && parentPhone.length !== 10) { setError("Parent phone must be exactly 10 digits."); return; }
-    if (step === 4) { handleSubmit(); return; }
+    if (step === 4 && !subCity) { setError("Please select your sub-city."); return; }
+    if (step === 5 && (!parentName || !parentPhone)) { setError("Please fill in parent/guardian details."); return; }
+    if (step === 5 && parentPhone.length !== 10) { setError("Parent phone must be exactly 10 digits."); return; }
+    if (step === 5) { handleSubmit(); return; }
     setStep(step + 1);
   };
 
@@ -54,10 +81,12 @@ export default function StudentProfileSetup() {
       school_name: schoolName,
       parent_name: parentName,
       parent_phone: parentPhone,
+      sub_city: subCity,
+      zone: zone,
     }).eq("user_id", userId);
 
     if (error) { setError(error.message); setLoading(false); return; }
-    setStep(5);
+    setStep(6);
     setLoading(false);
   };
 
@@ -66,8 +95,13 @@ export default function StudentProfileSetup() {
     { title:"What grade are you in?", subtitle:"Select your current grade level", icon:"📚" },
     { title:"What subjects do you need?", subtitle:"Select all that apply", icon:"✏️" },
     { title:"Tell us about yourself", subtitle:"Just a few details", icon:"👤" },
+    { title:"Where are you located?", subtitle:"Helps us calculate transport fees", icon:"📍" },
     { title:"Parent / Guardian", subtitle:"We'll keep them informed", icon:"👨‍👩‍👧" },
   ];
+
+  const displayStep = step > 0 && step < 6 ? step : null;
+  const progressStep = displayStep;
+  const displayTotal = totalSteps - 1; // steps 1–5
 
   return (
     <main style={{ minHeight:"100vh", background:"linear-gradient(160deg, #0a6648 0%, #c8d9c2 100%)", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"24px", position:"relative", overflow:"hidden" }}>
@@ -85,7 +119,7 @@ export default function StudentProfileSetup() {
       <div style={{ position:"absolute",width:250,height:250,borderRadius:"50%",background:"rgba(255,255,255,0.07)",filter:"blur(35px)",top:-80,left:-60,animation:"drift 9s ease-in-out infinite",pointerEvents:"none" }}/>
       <div style={{ position:"absolute",width:180,height:180,borderRadius:"50%",background:"rgba(217,119,6,0.1)",filter:"blur(28px)",bottom:100,right:-50,animation:"drift 7s ease-in-out infinite reverse",pointerEvents:"none" }}/>
 
-      {/* Floating books */}
+      {/* Floating icons */}
       <div style={{ position:"absolute",top:"6%",left:"4%",animation:"float1 5s ease-in-out infinite",opacity:0.2,pointerEvents:"none" }}>
         <svg width="36" height="44" viewBox="0 0 36 44" fill="none">
           <rect x="4" y="2" width="28" height="40" rx="4" fill="#F5ECD7"/>
@@ -106,14 +140,14 @@ export default function StudentProfileSetup() {
       ))}
 
       {/* Progress bar */}
-      {step < 5 && (
+      {step > 0 && step < 6 && (
         <div style={{ width:"100%",maxWidth:400,marginBottom:20 }}>
           <div style={{ display:"flex",justifyContent:"space-between",marginBottom:8 }}>
-            <p style={{ color:"rgba(255,255,255,0.7)",fontSize:13,margin:0 }}>Step {step + 1} of {totalSteps}</p>
-            <p style={{ color:"rgba(255,255,255,0.7)",fontSize:13,margin:0 }}>{Math.round(((step+1)/totalSteps)*100)}%</p>
+            <p style={{ color:"rgba(255,255,255,0.7)",fontSize:13,margin:0 }}>Step {step} of {displayTotal}</p>
+            <p style={{ color:"rgba(255,255,255,0.7)",fontSize:13,margin:0 }}>{Math.round((step/displayTotal)*100)}%</p>
           </div>
           <div style={{ background:"rgba(255,255,255,0.2)",borderRadius:10,height:6,overflow:"hidden" }}>
-            <div style={{ background:"#fff",height:"100%",width:`${((step+1)/totalSteps)*100}%`,borderRadius:10,transition:"width 0.4s ease" }}/>
+            <div style={{ background:"#fff",height:"100%",width:`${(step/displayTotal)*100}%`,borderRadius:10,transition:"width 0.4s ease" }}/>
           </div>
         </div>
       )}
@@ -130,8 +164,8 @@ export default function StudentProfileSetup() {
         </div>
       )}
 
-      {/* Card for steps 1-4 */}
-      {step > 0 && step < 5 && (
+      {/* Card steps 1–5 */}
+      {step > 0 && step < 6 && (
         <div className="slide-in" style={{ background:"#fff",borderRadius:20,padding:"28px 24px",width:"100%",maxWidth:400,boxShadow:"0 8px 32px rgba(0,0,0,0.12)" }}>
 
           <div style={{ textAlign:"center",marginBottom:20 }}>
@@ -181,8 +215,51 @@ export default function StudentProfileSetup() {
             </div>
           )}
 
-          {/* Step 4 — Parent */}
+          {/* Step 4 — Location / Zone */}
           {step === 4 && (
+            <div>
+              {/* Zone legend */}
+              <div style={{ marginBottom:16 }}>
+                {ZONE_INFO.map(z => (
+                  <div key={z.zone} style={{ display:"flex",alignItems:"center",gap:10,padding:"8px 12px",borderRadius:10,background:z.color,border:`1px solid ${z.border}`,marginBottom:8 }}>
+                    <span style={{ fontSize:18, fontWeight:700, color:z.text, minWidth:24, textAlign:"center" }}>{z.zone}</span>
+                    <div>
+                      <p style={{ fontSize:13,fontWeight:700,color:z.text,margin:0 }}>{z.label}</p>
+                      <p style={{ fontSize:11,color:z.text,opacity:0.8,margin:0 }}>{z.desc}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <p style={{ fontSize:12,color:"#888",margin:"0 0 10px",fontWeight:600,textTransform:"uppercase",letterSpacing:0.4 }}>Select your sub-city</p>
+              <div style={{ display:"flex",flexWrap:"wrap",gap:8 }}>
+                {SUB_CITIES.map(city => {
+                  const z = ZONE_MAP[city];
+                  const zInfo = ZONE_INFO.find(zi => zi.zone === z);
+                  const selected = subCity === city;
+                  return (
+                    <button key={city} onClick={() => handleSubCitySelect(city)}
+                      style={{ padding:"9px 14px",borderRadius:20,border:`1.5px solid ${selected ? "#064E3B" : "#e5e7eb"}`,background:selected?"#064E3B":"#fafafa",color:selected?"#fff":"#444",fontSize:13,cursor:"pointer",transition:"all 0.2s ease",display:"flex",alignItems:"center",gap:6 }}>
+                      {!selected && zInfo && <span style={{ fontSize:10,fontWeight:700,background:zInfo.color,color:zInfo.text,borderRadius:4,padding:"1px 5px",border:`1px solid ${zInfo.border}` }}>Z{z}</span>}
+                      {city}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {subCity && zone && (
+                <div style={{ marginTop:16,background:"#ECFDF5",borderRadius:12,padding:"12px 16px",border:"1px solid #6EE7B7" }}>
+                  <p style={{ fontSize:13,fontWeight:700,color:"#065F46",margin:"0 0 4px" }}>✅ {subCity} selected — Zone {zone}</p>
+                  <p style={{ fontSize:12,color:"#065F46",margin:0,opacity:0.8 }}>
+                    Transport fees: same zone 50 ETB · 1 zone apart 100 ETB · 2 zones apart 150 ETB
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Step 5 — Parent */}
+          {step === 5 && (
             <div>
               <div style={{ display:"flex",alignItems:"center",border:"1px solid #e5e7eb",borderRadius:10,padding:"12px 16px",marginBottom:14,gap:12 }}>
                 <span style={{ fontSize:20 }}>👨‍👩‍👧</span>
@@ -200,14 +277,14 @@ export default function StudentProfileSetup() {
               <button onClick={() => { setStep(step-1); setError(""); }} style={{ flex:1,background:"#f5f5f5",color:"#444",border:"none",borderRadius:12,padding:"14px",fontSize:15,fontWeight:500,cursor:"pointer" }}>← Back</button>
             )}
             <button onClick={next} disabled={loading} style={{ flex:2,background:"#064E3B",color:"#fff",border:"none",borderRadius:12,padding:"14px",fontSize:15,fontWeight:700,cursor:"pointer",opacity:loading?0.7:1 }}>
-              {loading ? "Saving..." : step === 4 ? "Finish ✓" : "Next →"}
+              {loading ? "Saving..." : step === 5 ? "Finish ✓" : "Next →"}
             </button>
           </div>
         </div>
       )}
 
-      {/* Step 5 — Done */}
-      {step === 5 && (
+      {/* Step 6 — Done */}
+      {step === 6 && (
         <div className="slide-in" style={{ width:"100%",maxWidth:400,textAlign:"center" }}>
           <div style={{ fontSize:80,marginBottom:20 }}>🎉</div>
           <h1 style={{ color:"#fff",fontSize:28,fontWeight:700,margin:"0 0 12px" }}>You're all set!</h1>
