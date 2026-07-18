@@ -93,7 +93,7 @@ function BookingForm() {
       student_id: studentRow?.id,
       tutor_id: tutorId,
       subject: selectedSubjects.join(", "),
-      grade_level: tutor?.grade_levels?.[0],
+      grade_level: student?.grade_level || tutor?.grade_levels?.[0],
       session_type: sessionType,
       hourly_rate: tutor?.hourly_rate,
       date_time: anchor.toISOString(),
@@ -140,18 +140,20 @@ function BookingForm() {
   ];
 
   if (fetching) return (
-    <main style={{ minHeight:"100vh", background:"linear-gradient(160deg, #0a6648 0%, #c8d9c2 100%)", display:"flex", alignItems:"center", justifyContent:"center" }}>
+    <main style={{ minHeight:"100vh", background:"#0A2A20", display:"flex", alignItems:"center", justifyContent:"center" }}>
       <p style={{ color:"#fff", fontSize:15 }}>Loading tutor details…</p>
     </main>
   );
 
   if (success) return (
-    <main style={{ minHeight:"100vh", background:"linear-gradient(160deg, #0a6648 0%, #c8d9c2 100%)", display:"flex", alignItems:"center", justifyContent:"center", padding:24 }}>
-      <div style={{ width:"100%", maxWidth:400, textAlign:"center" }}>
+    <main style={{ minHeight:"100vh", background:"#0A2A20", display:"flex", alignItems:"center", justifyContent:"center", padding:24, position:"relative", overflow:"hidden" }}>
+      <div style={{ position:"fixed",width:220,height:220,borderRadius:"50%",background:"#10b981",top:-60,left:-60,filter:"blur(60px)",opacity:0.18,pointerEvents:"none" }}/>
+      <div style={{ position:"fixed",width:170,height:170,borderRadius:"50%",background:"#C9A25A",bottom:-60,right:-60,filter:"blur(60px)",opacity:0.16,pointerEvents:"none" }}/>
+      <div style={{ width:"100%", maxWidth:420, textAlign:"center", position:"relative" }}>
         <div style={{ fontSize:80, marginBottom:20 }}>🎉</div>
         <h1 style={{ color:"#fff", fontSize:28, fontWeight:700, margin:"0 0 12px" }}>Booking Sent!</h1>
-        <p style={{ color:"rgba(255,255,255,0.8)", fontSize:15, margin:"0 0 28px", lineHeight:1.6 }}>Your {months}-month plan has been sent to {tutor?.users?.full_name}. They'll confirm soon.</p>
-        <div style={{ background:"rgba(255,255,255,0.15)", borderRadius:16, padding:"18px 20px", marginBottom:24, textAlign:"left" }}>
+        <p style={{ color:"rgba(255,255,255,0.7)", fontSize:15, margin:"0 0 28px", lineHeight:1.6 }}>Your {months}-month plan has been sent to {tutor?.users?.full_name}. They'll confirm soon.</p>
+        <div style={{ background:"linear-gradient(160deg, #0a3d2c 0%, #06231a 100%)", border:"1px solid rgba(255,255,255,0.12)", borderRadius:20, padding:"18px 20px", marginBottom:24, textAlign:"left", boxShadow:"0 20px 60px rgba(0,0,0,0.4)" }}>
           <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
             <span style={{ fontSize:13, color:"rgba(255,255,255,0.7)" }}>Plan duration</span>
             <span style={{ fontSize:13, fontWeight:700, color:"#fff" }}>{months} month{months>1?"s":""}</span>
@@ -168,14 +170,14 @@ function BookingForm() {
             <span style={{ fontSize:13, color:"rgba(255,255,255,0.7)" }}>Monthly cost</span>
             <span style={{ fontSize:13, fontWeight:700, color:"#fff" }}>{monthlyTotal.toLocaleString()} ETB</span>
           </div>
-          <div style={{ height:1, background:"rgba(255,255,255,0.2)", margin:"10px 0" }}/>
+          <div style={{ height:1, background:"rgba(255,255,255,0.15)", margin:"10px 0" }}/>
           <div style={{ display:"flex", justifyContent:"space-between" }}>
             <span style={{ fontSize:14, fontWeight:700, color:"rgba(255,255,255,0.9)" }}>Total ({months} mo)</span>
             <span style={{ fontSize:20, fontWeight:800, color:"#fff" }}>{grandTotal.toLocaleString()} ETB</span>
           </div>
         </div>
         <a href="/student-dashboard?tab=profile"
-          style={{ display:"block", background:"#fff", color:"#064E3B", borderRadius:14, padding:"16px", fontSize:16, fontWeight:700, textDecoration:"none" }}>
+          style={{ display:"block", background:"#C9A25A", color:"#fff", borderRadius:14, padding:"16px", fontSize:16, fontWeight:700, textDecoration:"none", boxShadow:"0 4px 14px rgba(217,119,6,0.4)" }}>
           View My Lessons →
         </a>
       </div>
@@ -183,7 +185,7 @@ function BookingForm() {
   );
 
   return (
-    <main style={{ minHeight:"100vh", background:"linear-gradient(160deg, #0a6648 0%, #c8d9c2 100%)", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"24px 16px", fontFamily:"system-ui,sans-serif" }}>
+    <main style={{ minHeight:"100vh", background:"#0A2A20", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"24px 16px", fontFamily:"system-ui,sans-serif" }}>
       <style>{`
         @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
         @keyframes drift{0%{transform:translateY(0)}50%{transform:translateY(-14px)}100%{transform:translateY(0)}}
@@ -192,8 +194,8 @@ function BookingForm() {
       `}</style>
 
       {/* Decorative blobs */}
-      <div style={{ position:"fixed",width:220,height:220,borderRadius:"50%",background:"rgba(255,255,255,0.06)",filter:"blur(30px)",top:-60,left:-50,animation:"drift 9s ease-in-out infinite",pointerEvents:"none" }}/>
-      <div style={{ position:"fixed",width:160,height:160,borderRadius:"50%",background:"rgba(217,119,6,0.1)",filter:"blur(24px)",bottom:80,right:-40,animation:"drift 7s ease-in-out infinite reverse",pointerEvents:"none" }}/>
+      <div style={{ position:"fixed",width:220,height:220,borderRadius:"50%",background:"#10b981",top:-60,left:-50,filter:"blur(60px)",opacity:0.18,pointerEvents:"none" }}/>
+      <div style={{ position:"fixed",width:160,height:160,borderRadius:"50%",background:"#C9A25A",bottom:80,right:-40,filter:"blur(50px)",opacity:0.16,pointerEvents:"none" }}/>
       {["7%,55%","88%,38%","50%,4%","82%,72%"].map((pos,i)=>(
         <div key={i} style={{ position:"fixed",top:pos.split(",")[1],left:pos.split(",")[0],animation:`twinkle ${2+i*0.5}s ease-in-out infinite ${i*0.4}s`,fontSize:i%2===0?14:10,color:i%3===0?"#D97706":"rgba(255,255,255,0.6)",pointerEvents:"none" }}>★</div>
       ))}
@@ -230,16 +232,18 @@ function BookingForm() {
         </div>
 
         {/* Card */}
-        <div className="slide-in" style={{ background:"#fff", borderRadius:20, padding:"24px 20px", boxShadow:"0 8px 32px rgba(0,0,0,0.12)" }}>
-          <div style={{ textAlign:"center", marginBottom:20 }}>
+        <div className="slide-in" style={{ background:"linear-gradient(160deg, #0a3d2c 0%, #06231a 100%)", borderRadius:24, padding:"24px 20px", boxShadow:"0 30px 80px rgba(0,0,0,0.5)", position:"relative", overflow:"hidden" }}>
+          <div style={{ position:"absolute",width:170,height:170,borderRadius:"50%",background:"#10b981",top:-50,left:-50,filter:"blur(50px)",opacity:0.25,pointerEvents:"none" }}/>
+          <div style={{ position:"absolute",width:140,height:140,borderRadius:"50%",background:"#C9A25A",bottom:-40,right:-40,filter:"blur(50px)",opacity:0.2,pointerEvents:"none" }}/>
+          <div style={{ textAlign:"center", marginBottom:20, position:"relative" }}>
             <div style={{ fontSize:40, marginBottom:10 }}>{stepInfo[step].icon}</div>
-            <h3 style={{ fontSize:18, fontWeight:700, color:"#064E3B", margin:"0 0 4px" }}>{stepInfo[step].title}</h3>
-            <p style={{ fontSize:13, color:"#888", margin:0 }}>{stepInfo[step].subtitle}</p>
+            <h3 style={{ fontSize:18, fontWeight:700, color:"#fff", margin:"0 0 4px" }}>{stepInfo[step].title}</h3>
+            <p style={{ fontSize:13, color:"rgba(255,255,255,0.6)", margin:0 }}>{stepInfo[step].subtitle}</p>
           </div>
 
           {error && (
-            <div style={{ background:"#fef2f2", border:"1px solid #fecaca", borderRadius:10, padding:"10px 14px", marginBottom:14 }}>
-              <p style={{ color:"#dc2626", fontSize:13, margin:0 }}>{error}</p>
+            <div style={{ background:"rgba(239,68,68,0.18)", border:"1px solid rgba(252,165,165,0.4)", borderRadius:10, padding:"10px 14px", marginBottom:14, position:"relative" }}>
+              <p style={{ color:"#FCA5A5", fontSize:13, margin:0 }}>{error}</p>
             </div>
           )}
 
@@ -248,7 +252,7 @@ function BookingForm() {
             <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
               {tutor?.subjects?.map(s => (
                 <button key={s} onClick={() => toggleSubject(s)}
-                  style={{ padding:"10px 16px", borderRadius:20, border:`1.5px solid ${selectedSubjects.includes(s)?"#064E3B":"#e5e7eb"}`, background:selectedSubjects.includes(s)?"#064E3B":"#fff", color:selectedSubjects.includes(s)?"#fff":"#444", fontSize:13, fontWeight:500, cursor:"pointer", transition:"all 0.2s" }}>
+                  style={{ padding:"10px 16px", borderRadius:20, border:`1.5px solid ${selectedSubjects.includes(s)?"#C9A25A":"rgba(255,255,255,0.2)"}`, background:selectedSubjects.includes(s)?"#C9A25A":"rgba(255,255,255,0.08)", color:"#fff", fontSize:13, fontWeight:500, cursor:"pointer", transition:"all 0.2s" }}>
                   {s}
                 </button>
               ))}
@@ -259,11 +263,11 @@ function BookingForm() {
           {step === 1 && (
             <div>
               {tutor?.sub_city && (
-                <div style={{ background:"#F0FDF4", borderRadius:10, padding:"10px 14px", marginBottom:16, display:"flex", gap:10, alignItems:"center" }}>
+                <div style={{ background:"rgba(255,255,255,0.1)", borderRadius:10, padding:"10px 14px", marginBottom:16, display:"flex", gap:10, alignItems:"center" }}>
                   <span style={{ fontSize:16 }}>📍</span>
                   <div>
-                    <p style={{ fontSize:13, fontWeight:600, color:"#064E3B", margin:0 }}>Tutor is in {tutor.sub_city} (Zone {tutor.zone})</p>
-                    {student?.sub_city && <p style={{ fontSize:12, color:"#555", margin:"2px 0 0" }}>You are in {student.sub_city} (Zone {student.zone})</p>}
+                    <p style={{ fontSize:13, fontWeight:600, color:"#fff", margin:0 }}>Tutor is in {tutor.sub_city} (Zone {tutor.zone})</p>
+                    {student?.sub_city && <p style={{ fontSize:12, color:"rgba(255,255,255,0.6)", margin:"2px 0 0" }}>You are in {student.sub_city} (Zone {student.zone})</p>}
                   </div>
                 </div>
               )}
@@ -273,7 +277,7 @@ function BookingForm() {
                   { id:"face_to_face", label:"📍 Face to Face", sub:`${tFee !== null ? tFee + " ETB transport" : "Transport fee applies"}` },
                 ].map(opt => (
                   <button key={opt.id} onClick={() => setSessionType(opt.id)}
-                    style={{ padding:"16px 12px", borderRadius:14, border:`2px solid ${sessionType===opt.id?"#064E3B":"#e5e7eb"}`, background:sessionType===opt.id?"#064E3B":"#fafafa", color:sessionType===opt.id?"#fff":"#444", fontSize:13, fontWeight:600, cursor:"pointer", textAlign:"center", transition:"all 0.2s" }}>
+                    style={{ padding:"16px 12px", borderRadius:14, border:`2px solid ${sessionType===opt.id?"#C9A25A":"rgba(255,255,255,0.2)"}`, background:sessionType===opt.id?"#C9A25A":"rgba(255,255,255,0.08)", color:"#fff", fontSize:13, fontWeight:600, cursor:"pointer", textAlign:"center", transition:"all 0.2s" }}>
                     <div>{opt.label}</div>
                     <div style={{ fontSize:11, opacity:0.75, marginTop:4, fontWeight:400 }}>{opt.sub}</div>
                   </button>
@@ -286,12 +290,12 @@ function BookingForm() {
           {step === 2 && (
             <div>
               {tutor?.availability && Object.keys(tutor.availability).filter(d => tutor.availability[d]).length > 0 && (
-                <div style={{ background:"#F0FDF4", borderRadius:10, padding:"10px 14px", marginBottom:14 }}>
-                  <p style={{ fontSize:12, fontWeight:700, color:"#064E3B", margin:"0 0 8px" }}>Tutor available on:</p>
+                <div style={{ background:"rgba(255,255,255,0.1)", borderRadius:10, padding:"10px 14px", marginBottom:14 }}>
+                  <p style={{ fontSize:12, fontWeight:700, color:"#fff", margin:"0 0 8px" }}>Tutor available on:</p>
                   {Object.entries(tutor.availability).filter(([_,v])=>v).map(([day,times])=>(
                     <div key={day} style={{ display:"flex", justifyContent:"space-between", padding:"2px 0" }}>
-                      <span style={{ fontSize:12, color:"#444" }}>{day}</span>
-                      <span style={{ fontSize:12, color:"#888" }}>{times.from} — {times.to}</span>
+                      <span style={{ fontSize:12, color:"rgba(255,255,255,0.75)" }}>{day}</span>
+                      <span style={{ fontSize:12, color:"rgba(255,255,255,0.5)" }}>{times.from} — {times.to}</span>
                     </div>
                   ))}
                 </div>
@@ -302,15 +306,15 @@ function BookingForm() {
                   const tutorAvail = tutor?.availability?.[day];
                   return (
                     <button key={day} onClick={() => toggleDay(day)}
-                      style={{ padding:"9px 14px", borderRadius:20, border:`1.5px solid ${active?"#064E3B":tutorAvail?"#D97706":"#e5e7eb"}`, background:active?"#064E3B":tutorAvail?"#FEF9C3":"#fafafa", color:active?"#fff":tutorAvail?"#713F12":"#999", fontSize:13, fontWeight:active?700:500, cursor:"pointer", transition:"all 0.18s" }}>
+                      style={{ padding:"9px 14px", borderRadius:20, border:`1.5px solid ${active?"#C9A25A":tutorAvail?"#D97706":"rgba(255,255,255,0.2)"}`, background:active?"#C9A25A":tutorAvail?"rgba(217,119,6,0.18)":"rgba(255,255,255,0.08)", color:active?"#fff":tutorAvail?"#FCD34D":"rgba(255,255,255,0.5)", fontSize:13, fontWeight:active?700:500, cursor:"pointer", transition:"all 0.18s" }}>
                       {day.slice(0,3)}{tutorAvail&&!active&&<span style={{ fontSize:9, marginLeft:4, opacity:0.8 }}>✓</span>}
                     </button>
                   );
                 })}
               </div>
               {selectedDays.length > 0 && (
-                <div style={{ marginTop:12, background:"#F0FDF4", borderRadius:10, padding:"10px 14px" }}>
-                  <p style={{ fontSize:13, color:"#065F46", margin:0, fontWeight:600 }}>
+                <div style={{ marginTop:12, background:"rgba(16,185,129,0.15)", borderRadius:10, padding:"10px 14px" }}>
+                  <p style={{ fontSize:13, color:"#6EE7B7", margin:0, fontWeight:600 }}>
                     {selectedDays.length} day{selectedDays.length>1?"s":""}/week = <strong>{sessionsPerMonth} sessions/month</strong>
                   </p>
                 </div>
@@ -321,7 +325,7 @@ function BookingForm() {
           {/* Step 3 — Time */}
           {step === 3 && (
             <div>
-              <div style={{ display:"flex", alignItems:"center", border:"1px solid #e5e7eb", borderRadius:12, padding:"14px 16px", gap:12 }}>
+              <div style={{ display:"flex", alignItems:"center", border:"1px solid rgba(255,255,255,0.15)", borderRadius:12, padding:"14px 16px", gap:12, background:"rgba(255,255,255,0.92)" }}>
                 <span style={{ fontSize:22 }}>🕐</span>
                 <div>
                   <p style={{ fontSize:11, color:"#888", margin:"0 0 4px", textTransform:"uppercase", letterSpacing:0.5 }}>Session time</p>
@@ -329,24 +333,24 @@ function BookingForm() {
                     style={{ border:"none", outline:"none", fontSize:18, fontWeight:600, color:"#064E3B", background:"transparent" }}/>
                 </div>
               </div>
-              <p style={{ fontSize:12, color:"#888", margin:"10px 0 0", textAlign:"center" }}>This time applies to all your selected days each week</p>
+              <p style={{ fontSize:12, color:"rgba(255,255,255,0.5)", margin:"10px 0 0", textAlign:"center" }}>This time applies to all your selected days each week</p>
             </div>
           )}
 
           {/* Step 4 — Duration */}
           {step === 4 && (
             <div>
-              <p style={{ fontSize:13, color:"#888", margin:"0 0 16px" }}>How many months do you want to commit to?</p>
+              <p style={{ fontSize:13, color:"rgba(255,255,255,0.6)", margin:"0 0 16px" }}>How many months do you want to commit to?</p>
               <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:10, marginBottom:20 }}>
                 {MONTH_OPTIONS.map(m => (
                   <button key={m} onClick={() => setMonths(m)}
-                    style={{ padding:"16px 8px", borderRadius:14, border:`2px solid ${months===m?"#064E3B":"#e5e7eb"}`, background:months===m?"#064E3B":"#fafafa", color:months===m?"#fff":"#444", fontSize:14, fontWeight:700, cursor:"pointer", textAlign:"center", transition:"all 0.2s" }}>
+                    style={{ padding:"16px 8px", borderRadius:14, border:`2px solid ${months===m?"#C9A25A":"rgba(255,255,255,0.2)"}`, background:months===m?"#C9A25A":"rgba(255,255,255,0.08)", color:"#fff", fontSize:14, fontWeight:700, cursor:"pointer", textAlign:"center", transition:"all 0.2s" }}>
                     {m} mo{m===1?"":"s"}
                   </button>
                 ))}
               </div>
 
-              <div style={{ background:"#064E3B", borderRadius:14, padding:"16px 18px" }}>
+              <div style={{ background:"rgba(255,255,255,0.08)", border:"1px solid rgba(255,255,255,0.12)", borderRadius:14, padding:"16px 18px" }}>
                 <p style={{ color:"rgba(255,255,255,0.6)", fontSize:11, textTransform:"uppercase", letterSpacing:0.5, margin:"0 0 12px" }}>Your Plan Summary</p>
                 <div style={{ display:"flex", justifyContent:"space-between", marginBottom:6 }}>
                   <span style={{ color:"rgba(255,255,255,0.7)", fontSize:13 }}>{sessionsPerMonth} sessions × {tutor?.hourly_rate} ETB</span>
@@ -377,15 +381,15 @@ function BookingForm() {
           )}
 
           {/* Nav buttons */}
-          <div style={{ display:"flex", gap:10, marginTop:22 }}>
+          <div style={{ display:"flex", gap:10, marginTop:22, position:"relative" }}>
             {step > 0 && (
               <button onClick={() => { setStep(s=>s-1); setError(""); }}
-                style={{ flex:1, background:"#f5f5f5", color:"#444", border:"none", borderRadius:12, padding:"13px", fontSize:14, fontWeight:500, cursor:"pointer" }}>
+                style={{ flex:1, background:"rgba(255,255,255,0.1)", color:"rgba(255,255,255,0.75)", border:"1px solid rgba(255,255,255,0.2)", borderRadius:12, padding:"13px", fontSize:14, fontWeight:500, cursor:"pointer" }}>
                 ← Back
               </button>
             )}
             <button onClick={next} disabled={loading}
-              style={{ flex:2, background:loading?"#aaa":"#064E3B", color:"#fff", border:"none", borderRadius:12, padding:"13px", fontSize:15, fontWeight:700, cursor:loading?"not-allowed":"pointer", transition:"background 0.2s" }}>
+              style={{ flex:2, background:loading?"rgba(201,162,90,0.5)":"#C9A25A", color:"#fff", border:"none", borderRadius:12, padding:"13px", fontSize:15, fontWeight:700, cursor:loading?"not-allowed":"pointer", transition:"background 0.2s", boxShadow:"0 4px 14px rgba(217,119,6,0.4)" }}>
               {loading ? "Sending…" : step === 4 ? `Confirm — ${grandTotal.toLocaleString()} ETB` : "Next →"}
             </button>
           </div>

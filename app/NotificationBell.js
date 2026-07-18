@@ -14,6 +14,7 @@ const ICONS = {
   bid_accepted: "🎉",
   bid_rejected: "📋",
   new_message: "💬",
+  session_reminder: "⏰",
 };
 
 function timeAgo(dateStr) {
@@ -79,7 +80,7 @@ export default function NotificationBell({ userId, onNavigate }) {
   return (
     <div ref={ref} style={{ position: "relative" }}>
       <button onClick={handleOpen}
-        style={{ background: "rgba(255,255,255,0.15)", border: "none", borderRadius: "50%",
+        style={{ background: "rgba(255,255,255,0.15)", backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)", border: "1px solid rgba(255,255,255,0.25)", borderRadius: "50%",
           width: 38, height: 38, cursor: "pointer", position: "relative",
           display: "flex", alignItems: "center", justifyContent: "center", fontSize: 17 }}>
         🔔
@@ -93,29 +94,33 @@ export default function NotificationBell({ userId, onNavigate }) {
       </button>
 
       {open && (
-        <div style={{ position: "absolute", top: 46, right: 0, width: 320, maxHeight: 420,
-          background: "#fff", borderRadius: 16, boxShadow: "0 8px 32px rgba(0,0,0,0.18)",
-          overflowY: "auto", zIndex: 500 }}>
-          <div style={{ padding: "14px 16px", borderBottom: "1px solid #f0f0f0", position: "sticky", top: 0, background: "#fff" }}>
-            <p style={{ fontSize: 14, fontWeight: 700, color: "#064E3B", margin: 0 }}>Notifications</p>
+        <div onClick={() => setOpen(false)} style={{ position: "fixed", inset: 0, background: "rgba(4,20,15,0.65)", backdropFilter: "blur(6px)", WebkitBackdropFilter: "blur(6px)", zIndex: 499, display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div onClick={(e) => e.stopPropagation()} style={{ position: "relative", width: "90%", maxWidth: 360, maxHeight: "70vh",
+          background: "linear-gradient(160deg, #0a3d2c 0%, #06231a 100%)", borderRadius: 24, boxShadow: "0 30px 80px rgba(0,0,0,0.5)",
+          overflowY: "auto", overflowX: "hidden", zIndex: 500, border: "1px solid rgba(255,255,255,0.12)" }}>
+          <div style={{ position: "absolute", width: 160, height: 160, borderRadius: "50%", background: "#10b981", top: -50, left: -50, filter: "blur(50px)", opacity: 0.25, pointerEvents: "none" }}/>
+          <div style={{ position: "absolute", width: 130, height: 130, borderRadius: "50%", background: "#C9A25A", bottom: -40, right: -40, filter: "blur(50px)", opacity: 0.2, pointerEvents: "none" }}/>
+          <div style={{ padding: "14px 16px", borderBottom: "1px solid rgba(255,255,255,0.12)", position: "sticky", top: 0, background: "rgba(10,61,44,0.85)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", zIndex: 1 }}>
+            <p style={{ fontSize: 14, fontWeight: 700, color: "#fff", margin: 0 }}>Notifications</p>
           </div>
           {notifications.length === 0 ? (
-            <p style={{ color: "#aaa", fontSize: 13, textAlign: "center", padding: "32px 16px" }}>No notifications yet</p>
+            <p style={{ color: "rgba(255,255,255,0.55)", fontSize: 13, textAlign: "center", padding: "32px 16px", position: "relative" }}>No notifications yet</p>
           ) : (
             notifications.map(n => (
               <div key={n.id} onClick={() => handleClickNotif(n)}
-                style={{ display: "flex", gap: 10, padding: "12px 16px", borderBottom: "1px solid #f5f5f5",
-                  cursor: "pointer", background: n.read ? "#fff" : "#F0FDF4" }}>
+                style={{ display: "flex", gap: 10, padding: "12px 16px", borderBottom: "1px solid rgba(255,255,255,0.08)",
+                  cursor: "pointer", background: n.read ? "rgba(255,255,255,0.03)" : "rgba(217,119,6,0.12)", position: "relative" }}>
                 <span style={{ fontSize: 18, flexShrink: 0 }}>{ICONS[n.type] || "🔔"}</span>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <p style={{ fontSize: 13, fontWeight: 600, color: "#111", margin: "0 0 2px" }}>{n.title}</p>
-                  {n.body && <p style={{ fontSize: 12, color: "#666", margin: "0 0 4px", lineHeight: 1.4 }}>{n.body}</p>}
-                  <p style={{ fontSize: 11, color: "#aaa", margin: 0 }}>{timeAgo(n.created_at)}</p>
+                  <p style={{ fontSize: 13, fontWeight: 600, color: "#fff", margin: "0 0 2px" }}>{n.title}</p>
+                  {n.body && <p style={{ fontSize: 12, color: "rgba(255,255,255,0.65)", margin: "0 0 4px", lineHeight: 1.4 }}>{n.body}</p>}
+                  <p style={{ fontSize: 11, color: "rgba(255,255,255,0.4)", margin: 0 }}>{timeAgo(n.created_at)}</p>
                 </div>
                 {!n.read && <div style={{ width: 8, height: 8, borderRadius: "50%", background: "#D97706", flexShrink: 0, marginTop: 4 }}/>}
               </div>
             ))
           )}
+        </div>
         </div>
       )}
     </div>

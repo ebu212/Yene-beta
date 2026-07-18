@@ -3,6 +3,12 @@
 import { useState, useEffect, useRef } from "react";
 import { supabase } from "./supabaseClient";
 
+function chatAvatarStyle(name) {
+  const hue = name ? [...name].reduce((a, c) => a + c.charCodeAt(0), 0) % 360 : 160;
+  const initials = name?.split(" ").slice(0, 2).map(w => w[0]).join("") ?? "?";
+  return { hue, initials };
+}
+
 export default function ChatWindow({ bookingId, currentUserId, otherPersonName, onClose }) {
   useEffect(() => {
     localStorage.setItem(`chat_last_seen_${bookingId}`, Date.now().toString());
@@ -71,23 +77,27 @@ export default function ChatWindow({ bookingId, currentUserId, otherPersonName, 
     }]);
 
     // Notify the other person
-    const { data: booking } = await supabase
+    const { data: booking, error: bookingErr } = await supabase
       .from("bookings")
       .select("student_id, tutor_id, students(user_id), tutor_profiles(user_id)")
       .eq("id", bookingId)
       .single();
+    if (bookingErr) console.error("Chat notify — booking lookup failed:", bookingErr.message);
     if (booking) {
       const recipientUserId = booking.students?.user_id === currentUserId
         ? booking.tutor_profiles?.user_id
         : booking.students?.user_id;
-      if (recipientUserId && recipientUserId !== currentUserId) {
-        await supabase.from("notifications").insert([{
+      if (!recipientUserId) {
+        console.warn("Chat notify — recipientUserId missing.", booking.students, booking.tutor_profiles);
+      } else if (recipientUserId !== currentUserId) {
+        const { error: notifErr } = await supabase.from("notifications").insert([{
           user_id: recipientUserId,
           type: "new_message",
           title: `New message`,
           body: text.length > 60 ? text.slice(0, 60) + "…" : text,
           link_booking_id: bookingId,
         }]);
+        if (notifErr) console.error("Chat notify — insert failed:", notifErr.message);
       }
     }
   };
@@ -98,9 +108,10 @@ export default function ChatWindow({ bookingId, currentUserId, otherPersonName, 
       zIndex: 500, display: "flex", alignItems: "flex-end", justifyContent: "center"
     }}>
       <div style={{
-        background: "#fff", borderRadius: "20px 20px 0 0",
+        background: "#fff", borderRadius: "24px 24px 0 0",
         width: "100%", maxWidth: 520, height: "75vh",
-        display: "flex", flexDirection: "column"
+        display: "flex", flexDirection: "column",
+        boxShadow: "0 -8px 40px rgba(0,0,0,0.15)"
       }}>
         {/* Header */}
         <div style={{
@@ -108,13 +119,18 @@ export default function ChatWindow({ bookingId, currentUserId, otherPersonName, 
           padding: "16px 20px", display: "flex",
           justifyContent: "space-between", alignItems: "center", flexShrink: 0
         }}>
-          <div>
-            <p style={{ color: "#fff", fontWeight: 700, fontSize: 15, margin: 0 }}>
-              💬 {otherPersonName}
-            </p>
-            <p style={{ color: "rgba(255,255,255,0.55)", fontSize: 12, margin: "2px 0 0" }}>
-              Ask questions before confirming
-            </p>
+          <div style={{ display:"flex", alignItems:"center", gap:10 }}>
+            <div style={{ width:36, height:36, borderRadius:"50%", background:`hsl(${chatAvatarStyle(otherPersonName).hue},45%,32%)`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:700, color:"#fff", flexShrink:0 }}>
+              {chatAvatarStyle(otherPersonName).initials}
+            </div>
+            <div>
+              <p style={{ color: "#fff", fontWeight: 700, fontSize: 15, margin: 0 }}>
+                {otherPersonName}
+              </p>
+              <p style={{ color: "rgba(255,255,255,0.55)", fontSize: 11, margin: "2px 0 0" }}>
+                Ask questions before confirming
+              </p>
+            </div>
           </div>
           <div style={{ display:"flex", gap:8, alignItems:"center" }}>
             {!blocked && (
@@ -158,7 +174,8 @@ export default function ChatWindow({ bookingId, currentUserId, otherPersonName, 
                     ? "16px 4px 16px 16px" : "4px 16px 16px 16px",
                   background: isMe ? "#064E3B" : "#F3F4F6",
                   color: isMe ? "#fff" : "#111",
-                  fontSize: 14, lineHeight: 1.5
+                  fontSize: 14, lineHeight: 1.5,
+                  boxShadow: isMe ? "0 2px 8px rgba(6,78,59,0.15)" : "0 1px 3px rgba(0,0,0,0.04)"
                 }}>
                   {msg.content}
                   <div style={{
@@ -182,7 +199,7 @@ export default function ChatWindow({ bookingId, currentUserId, otherPersonName, 
         ) : (
           <div style={{
             padding: "12px 16px 24px", borderTop: "1px solid #f0f0f0",
-            display: "flex", gap: 10, flexShrink: 0
+            display: "flex", gap: 10, flexShrink: 0, alignItems: "center"
           }}>
             <input
               value={input}
@@ -190,14 +207,14 @@ export default function ChatWindow({ bookingId, currentUserId, otherPersonName, 
               onKeyDown={(e) => e.key === "Enter" && sendMessage()}
               placeholder="Type a message…"
               style={{
-                flex: 1, border: "1.5px solid #e5e7eb", borderRadius: 12,
-                padding: "11px 14px", fontSize: 14, outline: "none", color: "#111"
+                flex: 1, border: "1.5px solid #e5e7eb", borderRadius: 24,
+                padding: "11px 18px", fontSize: 14, outline: "none", color: "#111", background: "#FAFAFA"
               }}
             />
             <button onClick={sendMessage} style={{
               background: "#064E3B", color: "#fff", border: "none",
-              borderRadius: 12, padding: "11px 18px", fontSize: 20,
-              cursor: "pointer", flexShrink: 0
+              borderRadius: "50%", width: 42, height: 42, fontSize: 18,
+              cursor: "pointer", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 2px 8px rgba(6,78,59,0.25)"
             }}>↑</button>
           </div>
         )}

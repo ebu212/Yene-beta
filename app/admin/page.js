@@ -5,6 +5,7 @@ import { supabase } from "../supabaseClient";
 export default function AdminPage() {
   const [authorized, setAuthorized] = useState(null);
   const [pendingTutors, setPendingTutors] = useState([]);
+  const [topUpRequests, setTopUpRequests] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -13,7 +14,7 @@ export default function AdminPage() {
       if (!userId) { setAuthorized(false); setLoading(false); return; }
       const { data } = await supabase.from("users").select("is_admin").eq("id", userId).single();
       setAuthorized(!!data?.is_admin);
-      if (data?.is_admin) fetchPending();
+      if (data?.is_admin) { fetchPending(); fetchTopUps(); }
       else setLoading(false);
     };
     check();
@@ -28,6 +29,32 @@ export default function AdminPage() {
       .eq("verified", false);
     setPendingTutors(data || []);
     setLoading(false);
+  };
+   const fetchTopUps = async () => {
+    const { data } = await supabase
+      .from("wallet_topup_requests")
+      .select("*, tutor_profiles(wallet_balance, users(full_name, phone_number))")
+      .eq("status", "pending")
+      .order("created_at", { ascending: true });
+    setTopUpRequests(data || []);
+  };
+
+  const approveTopUp = async (req) => {
+    const newBalance = (req.tutor_profiles?.wallet_balance ?? 0) + req.amount;
+    await supabase.from("tutor_profiles").update({ wallet_balance: newBalance }).eq("id", req.tutor_id);
+    await supabase.from("wallet_topup_requests").update({ status: "approved" }).eq("id", req.id);
+    await supabase.from("notifications").insert([{
+      user_id: req.tutor_profiles?.user_id,
+      type: "topup_approved",
+      title: "Wallet topped up! 💰",
+      body: `${req.amount.toLocaleString()} ETB has been added to your wallet.`,
+    }]);
+    setTopUpRequests(prev => prev.filter(r => r.id !== req.id));
+  };
+
+  const rejectTopUp = async (req) => {
+    await supabase.from("wallet_topup_requests").update({ status: "rejected" }).eq("id", req.id);
+    setTopUpRequests(prev => prev.filter(r => r.id !== req.id));
   };
 
   const approve = async (id) => {
@@ -76,6 +103,23 @@ export default function AdminPage() {
           <div style={{ display: "flex", gap: 8 }}>
             <button onClick={() => approve(t.id)} style={{ flex: 1, background: "#064E3B", color: "#fff", border: "none", borderRadius: 10, padding: 10, fontWeight: 600, cursor: "pointer" }}>✅ Approve</button>
             <button onClick={() => reject(t.id)} style={{ flex: 1, background: "#fff", color: "#dc2626", border: "1.5px solid #fecaca", borderRadius: 10, padding: 10, fontWeight: 600, cursor: "pointer" }}>✕ Reject</button>
+          </div>
+        </div>
+      ))}
+
+      <h1 style={{ color: "#064E3B", fontSize: 22, fontWeight: 700, margin: "32px 0 20px" }}>
+        Wallet Top-Up Requests ({topUpRequests.length})
+      </h1>
+      {topUpRequests.length === 0 && <p style={{ color: "#888" }}>No pending requests.</p>}
+      {topUpRequests.map(req => (
+        <div key={req.id} style={{ background: "#fff", borderRadius: 14, padding: 18, marginBottom: 12, boxShadow: "0 2px 10px rgba(0,0,0,0.06)" }}>
+          <p style={{ fontWeight: 700, fontSize: 15, color: "#064E3B", margin: "0 0 4px" }}>{req.tutor_profiles?.users?.full_name}</p>
+          <p style={{ fontSize: 13, color: "#888", margin: "0 0 4px" }}>{req.tutor_profiles?.users?.phone_number}</p>
+          <p style={{ fontSize: 14, fontWeight: 700, color: "#D97706", margin: "0 0 4px" }}>{req.amount.toLocaleString()} ETB · {req.provider === "telebirr" ? "Telebirr" : "CBE Birr"}</p>
+          <p style={{ fontSize: 13, color: "#555", margin: "0 0 12px" }}>Ref: {req.reference_note}</p>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button onClick={() => approveTopUp(req)} style={{ flex: 1, background: "#064E3B", color: "#fff", border: "none", borderRadius: 10, padding: 10, fontWeight: 600, cursor: "pointer" }}>✅ Approve & Credit</button>
+            <button onClick={() => rejectTopUp(req)} style={{ flex: 1, background: "#fff", color: "#dc2626", border: "1.5px solid #fecaca", borderRadius: 10, padding: 10, fontWeight: 600, cursor: "pointer" }}>✕ Reject</button>
           </div>
         </div>
       ))}

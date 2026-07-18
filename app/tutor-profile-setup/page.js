@@ -111,7 +111,7 @@ export default function TutorProfileSetup() {
   const displayTotal = totalSteps - 1; // steps 1–5
 
   return (
-    <main style={{ minHeight:"100vh", background:"linear-gradient(160deg, #0a6648 0%, #c8d9c2 100%)", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"24px", position:"relative", overflow:"hidden" }}>
+    <main style={{ minHeight:"100vh", background:"#0A2A20", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"24px", position:"relative", overflow:"hidden" }}>
 
       <style>{`
         @keyframes float1{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-18px) rotate(5deg)}}
@@ -125,6 +125,8 @@ export default function TutorProfileSetup() {
       {/* Blobs */}
       <div style={{ position:"absolute",width:250,height:250,borderRadius:"50%",background:"rgba(255,255,255,0.07)",filter:"blur(35px)",top:-80,left:-60,animation:"drift 9s ease-in-out infinite",pointerEvents:"none" }}/>
       <div style={{ position:"absolute",width:180,height:180,borderRadius:"50%",background:"rgba(217,119,6,0.1)",filter:"blur(28px)",bottom:100,right:-50,animation:"drift 7s ease-in-out infinite reverse",pointerEvents:"none" }}/>
+      <div style={{ position:"fixed",width:220,height:220,borderRadius:"50%",background:"#10b981",top:-60,left:-60,filter:"blur(60px)",opacity:0.18,pointerEvents:"none" }}/>
+      <div style={{ position:"fixed",width:170,height:170,borderRadius:"50%",background:"#C9A25A",bottom:-60,right:-60,filter:"blur(60px)",opacity:0.16,pointerEvents:"none" }}/>
 
       <div style={{ position:"absolute",top:"6%",left:"4%",animation:"float1 5s ease-in-out infinite",opacity:0.2,pointerEvents:"none" }}>
         <svg width="36" height="44" viewBox="0 0 36 44" fill="none">
@@ -179,21 +181,23 @@ export default function TutorProfileSetup() {
 
       {/* Steps 1–5 card */}
       {step > 0 && step < 6 && (
-        <div className="slide-in" style={{ background:"#fff",borderRadius:20,padding:"28px 24px",width:"100%",maxWidth:400,boxShadow:"0 8px 32px rgba(0,0,0,0.12)" }}>
+        <div className="slide-in" style={{ background:"linear-gradient(160deg, #0a3d2c 0%, #06231a 100%)",borderRadius:28,padding:"28px 24px",width:"100%",maxWidth:420,boxShadow:"0 30px 80px rgba(0,0,0,0.5)",position:"relative",overflow:"hidden" }}>
+          <div style={{ position:"absolute",width:170,height:170,borderRadius:"50%",background:"#10b981",top:-50,left:-50,filter:"blur(50px)",opacity:0.25,pointerEvents:"none" }}/>
+          <div style={{ position:"absolute",width:140,height:140,borderRadius:"50%",background:"#C9A25A",bottom:-40,right:-40,filter:"blur(50px)",opacity:0.2,pointerEvents:"none" }}/>
 
-          <div style={{ textAlign:"center",marginBottom:20 }}>
+          <div style={{ textAlign:"center",marginBottom:20,position:"relative" }}>
             <div style={{ fontSize:44,marginBottom:10 }}>{steps[step].icon}</div>
-            <h2 style={{ fontSize:20,fontWeight:700,color:"#064E3B",margin:"0 0 6px" }}>{steps[step].title}</h2>
-            <p style={{ fontSize:13,color:"#888",margin:0 }}>{steps[step].subtitle}</p>
+            <h2 style={{ fontSize:20,fontWeight:700,color:"#fff",margin:"0 0 6px" }}>{steps[step].title}</h2>
+            <p style={{ fontSize:13,color:"rgba(255,255,255,0.6)",margin:0 }}>{steps[step].subtitle}</p>
           </div>
 
-          {error && <p style={{ color:"#dc2626",fontSize:13,marginBottom:16,background:"#fef2f2",padding:"10px 14px",borderRadius:10 }}>{error}</p>}
+          {error && <div style={{ color:"#FCA5A5",fontSize:13,marginBottom:16,background:"rgba(239,68,68,0.18)",border:"1px solid rgba(252,165,165,0.4)",padding:"10px 14px",borderRadius:10,position:"relative" }}>{error}</div>}
 
           {/* Step 1 — Subjects */}
           {step === 1 && (
             <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:10 }}>
               {SUBJECTS.map(s => (
-                <button key={s.name} onClick={() => toggleSubject(s.name)} style={{ padding:"16px 12px",borderRadius:14,border:`1.5px solid ${subjects.includes(s.name)?"#064E3B":"#e5e7eb"}`,background:subjects.includes(s.name)?"#064E3B":"#fafafa",color:subjects.includes(s.name)?"#fff":"#444",fontSize:13,cursor:"pointer",transition:"all 0.2s ease",display:"flex",flexDirection:"column",alignItems:"center",gap:8 }}>
+                <button key={s.name} onClick={() => toggleSubject(s.name)} style={{ padding:"16px 12px",borderRadius:14,border:`1.5px solid ${subjects.includes(s.name)?"#C9A25A":"rgba(255,255,255,0.2)"}`,background:subjects.includes(s.name)?"#C9A25A":"rgba(255,255,255,0.08)",color:"#fff",fontSize:13,cursor:"pointer",transition:"all 0.2s ease",display:"flex",flexDirection:"column",alignItems:"center",gap:8 }}>
                   <span style={{ fontSize:28 }}>{s.icon}</span>
                   <span style={{ fontWeight:500 }}>{s.name}</span>
                 </button>
@@ -205,7 +209,7 @@ export default function TutorProfileSetup() {
           {step === 2 && (
             <div style={{ display:"flex",flexWrap:"wrap",gap:8 }}>
               {GRADES.map(g => (
-                <button key={g} onClick={() => toggleGrade(g)} style={{ padding:"10px 14px",borderRadius:20,border:`1.5px solid ${grades.includes(g)?"#064E3B":"#e5e7eb"}`,background:grades.includes(g)?"#064E3B":"#fff",color:grades.includes(g)?"#fff":"#444",fontSize:13,cursor:"pointer",transition:"all 0.2s ease" }}>{g}</button>
+                <button key={g} onClick={() => toggleGrade(g)} style={{ padding:"10px 14px",borderRadius:20,border:`1.5px solid ${grades.includes(g)?"#C9A25A":"rgba(255,255,255,0.2)"}`,background:grades.includes(g)?"#C9A25A":"rgba(255,255,255,0.08)",color:"#fff",fontSize:13,cursor:"pointer",transition:"all 0.2s ease" }}>{g}</button>
               ))}
             </div>
           )}
@@ -213,17 +217,17 @@ export default function TutorProfileSetup() {
           {/* Step 3 — Rate + Background */}
           {step === 3 && (
             <div>
-              <div style={{ display:"flex",alignItems:"center",border:"1px solid #e5e7eb",borderRadius:10,padding:"12px 16px",marginBottom:14,gap:12 }}>
+              <div style={{ display:"flex",alignItems:"center",border:"1px solid rgba(255,255,255,0.15)",borderRadius:10,padding:"12px 16px",marginBottom:14,gap:12,background:"rgba(255,255,255,0.92)" }}>
                 <span style={{ fontSize:20 }}>💰</span>
-                <input type="number" value={hourlyRate} onChange={e => { if(e.target.value>=0) setHourlyRate(e.target.value); }} onKeyDown={e => { if(["-","e","+"].includes(e.key)) e.preventDefault(); }} placeholder="Hourly rate (ETB)" min="0" style={{ border:"none",outline:"none",fontSize:15,width:"100%",color:"#111" }}/>
+                <input type="number" value={hourlyRate} onChange={e => { if(e.target.value>=0) setHourlyRate(e.target.value); }} onKeyDown={e => { if(["-","e","+"].includes(e.key)) e.preventDefault(); }} placeholder="Hourly rate (ETB)" min="0" style={{ border:"none",outline:"none",fontSize:15,width:"100%",color:"#064E3B",fontWeight:600,background:"transparent" }}/>
               </div>
-              <div style={{ display:"flex",alignItems:"center",border:"1px solid #e5e7eb",borderRadius:10,padding:"12px 16px",marginBottom:14,gap:12 }}>
+              <div style={{ display:"flex",alignItems:"center",border:"1px solid rgba(255,255,255,0.15)",borderRadius:10,padding:"12px 16px",marginBottom:14,gap:12,background:"rgba(255,255,255,0.92)" }}>
                 <span style={{ fontSize:20 }}>🎓</span>
-                <input type="text" value={education} onChange={e => setEducation(e.target.value)} placeholder="Your education (e.g. BSc Mathematics)" style={{ border:"none",outline:"none",fontSize:15,width:"100%",color:"#111" }}/>
+                <input type="text" value={education} onChange={e => setEducation(e.target.value)} placeholder="Your education (e.g. BSc Mathematics)" style={{ border:"none",outline:"none",fontSize:15,width:"100%",color:"#064E3B",fontWeight:600,background:"transparent" }}/>
               </div>
-              <div style={{ display:"flex",alignItems:"center",border:"1px solid #e5e7eb",borderRadius:10,padding:"12px 16px",gap:12 }}>
+              <div style={{ display:"flex",alignItems:"center",border:"1px solid rgba(255,255,255,0.15)",borderRadius:10,padding:"12px 16px",gap:12,background:"rgba(255,255,255,0.92)" }}>
                 <span style={{ fontSize:20 }}>⏳</span>
-                <input type="text" value={experience} onChange={e => setExperience(e.target.value)} placeholder="Years of teaching experience" style={{ border:"none",outline:"none",fontSize:15,width:"100%",color:"#111" }}/>
+                <input type="text" value={experience} onChange={e => setExperience(e.target.value)} placeholder="Years of teaching experience" style={{ border:"none",outline:"none",fontSize:15,width:"100%",color:"#064E3B",fontWeight:600,background:"transparent" }}/>
               </div>
             </div>
           )}
@@ -243,7 +247,7 @@ export default function TutorProfileSetup() {
                 ))}
               </div>
 
-              <p style={{ fontSize:12,color:"#888",margin:"0 0 10px",fontWeight:600,textTransform:"uppercase",letterSpacing:0.4 }}>Select your sub-city</p>
+              <p style={{ fontSize:11,color:"rgba(255,255,255,0.6)",margin:"0 0 10px",fontWeight:600,textTransform:"uppercase",letterSpacing:0.4 }}>Select your sub-city</p>
               <div style={{ display:"flex",flexWrap:"wrap",gap:8 }}>
                 {SUB_CITIES.map(city => {
                   const z = ZONE_MAP[city];
@@ -251,7 +255,7 @@ export default function TutorProfileSetup() {
                   const selected = subCity === city;
                   return (
                     <button key={city} onClick={() => handleSubCitySelect(city)}
-                      style={{ padding:"9px 14px",borderRadius:20,border:`1.5px solid ${selected?"#064E3B":"#e5e7eb"}`,background:selected?"#064E3B":"#fafafa",color:selected?"#fff":"#444",fontSize:13,cursor:"pointer",transition:"all 0.2s ease",display:"flex",alignItems:"center",gap:6 }}>
+                      style={{ padding:"9px 14px",borderRadius:20,border:`1.5px solid ${selected?"#C9A25A":"rgba(255,255,255,0.2)"}`,background:selected?"#C9A25A":"rgba(255,255,255,0.08)",color:"#fff",fontSize:13,cursor:"pointer",transition:"all 0.2s ease",display:"flex",alignItems:"center",gap:6 }}>
                       {!selected && zInfo && <span style={{ fontSize:10,fontWeight:700,background:zInfo.color,color:zInfo.text,borderRadius:4,padding:"1px 5px",border:`1px solid ${zInfo.border}` }}>Z{z}</span>}
                       {city}
                     </button>
@@ -271,24 +275,24 @@ export default function TutorProfileSetup() {
           {/* Step 5 — Bio */}
           {step === 5 && (
             <div>
-              <textarea value={bio} onChange={e => setBio(e.target.value)} placeholder="Tell students about yourself — your teaching style, experience, and why you love teaching..." rows={6} style={{ width:"100%",border:"1px solid #e5e7eb",borderRadius:10,padding:"14px",fontSize:14,color:"#111",outline:"none",resize:"none",boxSizing:"border-box",lineHeight:1.6 }}/>
+              <textarea value={bio} onChange={e => setBio(e.target.value)} placeholder="Tell students about yourself — your teaching style, experience, and why you love teaching..." rows={6} style={{ width:"100%",border:"1px solid rgba(255,255,255,0.15)",borderRadius:10,padding:"14px",fontSize:14,color:"#111",outline:"none",resize:"none",boxSizing:"border-box",lineHeight:1.6,background:"rgba(255,255,255,0.92)" }}/>
               <div style={{ display:"flex",justifyContent:"space-between",marginTop:8 }}>
-                <p style={{ fontSize:12,color:bio.length<50?"#dc2626":"#888",margin:0 }}>{bio.length} / 50 minimum characters</p>
-                {bio.length >= 50 && <p style={{ fontSize:12,color:"#16a34a",margin:0 }}>✓ Good to go</p>}
+                <p style={{ fontSize:12,color:bio.length<50?"#FCA5A5":"rgba(255,255,255,0.5)",margin:0 }}>{bio.length} / 50 minimum characters</p>
+                {bio.length >= 50 && <p style={{ fontSize:12,color:"#6EE7B7",margin:0 }}>✓ Good to go</p>}
               </div>
               <div style={{ marginTop:16 }}>
-                <p style={{ fontSize:12,color:"#888",margin:"0 0 6px",fontWeight:600,textTransform:"uppercase",letterSpacing:0.4 }}>Referral code (optional)</p>
+                <p style={{ fontSize:11,color:"rgba(255,255,255,0.6)",margin:"0 0 6px",fontWeight:600,textTransform:"uppercase",letterSpacing:0.4 }}>Referral code (optional)</p>
                 <input type="text" value={referralCode} onChange={e=>setReferralCode(e.target.value)} placeholder="e.g. TUTAB12CD"
-                  style={{ width:"100%",border:"1px solid #e5e7eb",borderRadius:10,padding:"12px 14px",fontSize:14,color:"#111",outline:"none",boxSizing:"border-box" }}/>
+                  style={{ width:"100%",border:"1px solid rgba(255,255,255,0.15)",borderRadius:10,padding:"12px 14px",fontSize:14,color:"#064E3B",fontWeight:600,outline:"none",boxSizing:"border-box",background:"rgba(255,255,255,0.92)" }}/>
               </div>
             </div>
           )}
 
           <div style={{ display:"flex",gap:10,marginTop:24 }}>
             {step > 1 && (
-              <button onClick={() => { setStep(step-1); setError(""); }} style={{ flex:1,background:"#f5f5f5",color:"#444",border:"none",borderRadius:12,padding:"14px",fontSize:15,fontWeight:500,cursor:"pointer" }}>← Back</button>
+              <button onClick={() => { setStep(step-1); setError(""); }} style={{ flex:1,background:"rgba(255,255,255,0.1)",color:"rgba(255,255,255,0.75)",border:"1px solid rgba(255,255,255,0.2)",borderRadius:12,padding:"14px",fontSize:15,fontWeight:500,cursor:"pointer" }}>← Back</button>
             )}
-            <button onClick={next} disabled={loading} style={{ flex:2,background:"#064E3B",color:"#fff",border:"none",borderRadius:12,padding:"14px",fontSize:15,fontWeight:700,cursor:"pointer",opacity:loading?0.7:1 }}>
+            <button onClick={next} disabled={loading} style={{ flex:2,background:"#C9A25A",color:"#fff",border:"none",borderRadius:12,padding:"14px",fontSize:15,fontWeight:700,cursor:"pointer",opacity:loading?0.7:1,boxShadow:"0 4px 14px rgba(217,119,6,0.4)" }}>
               {loading ? "Saving..." : step === 5 ? "Finish ✓" : "Next →"}
             </button>
           </div>

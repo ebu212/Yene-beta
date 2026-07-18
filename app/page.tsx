@@ -131,11 +131,11 @@ export default function Home() {
         {/* Dots */}
         <div style={{ display:"flex",gap:7,marginBottom:20 }}>
           {slides.map((_,i) => (
-            <div key={i} onClick={() => setCur(i)} style={{ height:6,borderRadius:3,background:i===cur?"#fff":"rgba(255,255,255,0.25)",width:i===cur?24:6,transition:"all 0.3s ease",cursor:"pointer" }}/>
+            <div key={i} onClick={() => setCur(i)} style={{ height:6,borderRadius:3,background:i===cur?"#C9A25A":"rgba(255,255,255,0.25)",width:i===cur?24:6,transition:"all 0.3s ease",cursor:"pointer" }}/>
           ))}
         </div>
 
-        <button onClick={next} style={{ width:"100%",background:"#fff",color:"#064E3B",border:"none",borderRadius:14,padding:"15px",fontSize:16,fontWeight:700,cursor:"pointer",boxShadow:"0 4px 16px rgba(0,0,0,0.15)" }}>
+        <button onClick={next} style={{ width:"100%",background:"#C9A25A",color:"#fff",border:"none",borderRadius:14,padding:"15px",fontSize:16,fontWeight:700,cursor:"pointer",boxShadow:"0 4px 16px rgba(217,119,6,0.4)" }}>
           {cur === slides.length - 1 ? "🚀 Get Started" : "Next →"}
         </button>
 

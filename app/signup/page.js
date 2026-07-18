@@ -80,7 +80,7 @@ export default function Signup() {
   const roleIcon = role === "tutor" ? "👨‍🏫" : role === "student" ? "🎓" : "Y";
 
   return (
-    <main style={{ minHeight:"100vh", background:"linear-gradient(160deg, #0a6648 0%, #c8d9c2 100%)", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"24px", overflow:"hidden", position:"relative" }}>
+    <main style={{ minHeight:"100vh", background:"#0A2A20", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"24px", overflow:"hidden", position:"relative" }}>
 
       <style>{`
         @keyframes float1{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-18px) rotate(5deg)}}
@@ -99,6 +99,8 @@ export default function Signup() {
       <div style={{ position:"absolute",width:250,height:250,borderRadius:"50%",background:"rgba(255,255,255,0.07)",filter:"blur(35px)",top:-80,left:-60,animation:"drift 9s ease-in-out infinite",pointerEvents:"none" }}/>
       <div style={{ position:"absolute",width:180,height:180,borderRadius:"50%",background:"rgba(217,119,6,0.1)",filter:"blur(28px)",top:80,right:-50,animation:"drift 7s ease-in-out infinite reverse",pointerEvents:"none" }}/>
       <div style={{ position:"absolute",width:160,height:160,borderRadius:"50%",background:"rgba(255,255,255,0.05)",filter:"blur(25px)",bottom:100,left:-30,animation:"drift 11s ease-in-out infinite 2s",pointerEvents:"none" }}/>
+      <div style={{ position:"fixed",width:220,height:220,borderRadius:"50%",background:"#10b981",top:-60,right:-60,filter:"blur(60px)",opacity:0.18,pointerEvents:"none" }}/>
+      <div style={{ position:"fixed",width:170,height:170,borderRadius:"50%",background:"#C9A25A",bottom:-60,left:-60,filter:"blur(60px)",opacity:0.16,pointerEvents:"none" }}/>
 
       {/* Floating elements */}
       <div style={{ position:"absolute",top:"8%",left:"5%",animation:"float1 5s ease-in-out infinite",opacity:0.2,pointerEvents:"none" }}>
@@ -147,62 +149,66 @@ export default function Signup() {
       <p className="fade-up" style={{ color:"rgba(255,255,255,0.75)",fontSize:13,margin:"0 0 24px" }}>Create your account</p>
 
       {/* Card */}
-      <div className="fade-up-2" style={{ background:"#fff",borderRadius:20,padding:"28px 24px",width:"100%",maxWidth:400,boxShadow:"0 8px 32px rgba(0,0,0,0.12)" }}>
+      <div className="fade-up-2" style={{ background:"linear-gradient(160deg, #0a3d2c 0%, #06231a 100%)",borderRadius:28,padding:"26px 24px",width:"100%",maxWidth:420,boxShadow:"0 30px 80px rgba(0,0,0,0.5)",position:"relative",overflow:"hidden" }}>
+        <div style={{ position:"absolute",width:170,height:170,borderRadius:"50%",background:"#10b981",top:-50,left:-50,filter:"blur(50px)",opacity:0.25,pointerEvents:"none" }}/>
+        <div style={{ position:"absolute",width:140,height:140,borderRadius:"50%",background:"#C9A25A",bottom:-40,right:-40,filter:"blur(50px)",opacity:0.2,pointerEvents:"none" }}/>
 
-        {error && <p style={{ color:"#dc2626",fontSize:13,marginBottom:16,background:"#fef2f2",padding:"10px 14px",borderRadius:10 }}>{error}</p>}
+        <div style={{ position:"relative" }}>
+        {error && <div style={{ color:"#FCA5A5",fontSize:13,marginBottom:16,background:"rgba(239,68,68,0.18)",border:"1px solid rgba(252,165,165,0.4)",padding:"10px 14px",borderRadius:10 }}>{error}</div>}
 
         {/* Role selector */}
-        <p style={{ fontSize:14,color:"#444",marginBottom:10 }}>I am a:</p>
+        <p style={{ fontSize:11,color:"rgba(255,255,255,0.65)",marginBottom:10,textTransform:"uppercase",letterSpacing:0.5,fontWeight:600 }}>I am a:</p>
         <div style={{ display:"flex",gap:10,marginBottom:20 }}>
-          <button onClick={() => setRole("student")} style={{ flex:1,padding:"10px",borderRadius:10,border:`1.5px solid ${role==="student"?"#064E3B":"#e5e7eb"}`,background:role==="student"?"#064E3B":"#fff",color:role==="student"?"#fff":"#444",fontSize:14,fontWeight:500,cursor:"pointer",transition:"all 0.2s ease" }}>
+          <button onClick={() => setRole("student")} style={{ flex:1,padding:"11px",borderRadius:10,border:`1.5px solid ${role==="student"?"#C9A25A":"rgba(255,255,255,0.2)"}`,background:role==="student"?"#C9A25A":"rgba(255,255,255,0.08)",color:"#fff",fontSize:14,fontWeight:600,cursor:"pointer",transition:"all 0.2s ease" }}>
             🎓 Student
           </button>
-          <button onClick={() => setRole("tutor")} style={{ flex:1,padding:"10px",borderRadius:10,border:`1.5px solid ${role==="tutor"?"#064E3B":"#e5e7eb"}`,background:role==="tutor"?"#064E3B":"#fff",color:role==="tutor"?"#fff":"#444",fontSize:14,fontWeight:500,cursor:"pointer",transition:"all 0.2s ease" }}>
+          <button onClick={() => setRole("tutor")} style={{ flex:1,padding:"11px",borderRadius:10,border:`1.5px solid ${role==="tutor"?"#C9A25A":"rgba(255,255,255,0.2)"}`,background:role==="tutor"?"#C9A25A":"rgba(255,255,255,0.08)",color:"#fff",fontSize:14,fontWeight:600,cursor:"pointer",transition:"all 0.2s ease" }}>
             👨‍🏫 Tutor
           </button>
         </div>
 
         {/* Full name */}
-        <div style={{ display:"flex",alignItems:"center",border:"1px solid #e5e7eb",borderRadius:10,padding:"12px 16px",marginBottom:14,gap:12 }}>
+        <div style={{ display:"flex",alignItems:"center",border:"1px solid rgba(255,255,255,0.15)",borderRadius:10,padding:"12px 16px",marginBottom:14,gap:12,background:"rgba(255,255,255,0.92)" }}>
           <span style={{ fontSize:18 }}>👤</span>
-          <input type="text" value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Full name (including father's name)" style={{ border:"none",outline:"none",fontSize:15,width:"100%",color:"#111" }}/>
+          <input type="text" value={fullName} onChange={e => setFullName(e.target.value)} placeholder="Full name (including father's name)" style={{ border:"none",outline:"none",fontSize:15,width:"100%",color:"#064E3B",fontWeight:600,background:"transparent" }}/>
         </div>
 
         {/* Phone */}
-        <div style={{ display:"flex",alignItems:"center",border:"1px solid #e5e7eb",borderRadius:10,padding:"12px 16px",marginBottom:14,gap:12 }}>
+        <div style={{ display:"flex",alignItems:"center",border:"1px solid rgba(255,255,255,0.15)",borderRadius:10,padding:"12px 16px",marginBottom:14,gap:12,background:"rgba(255,255,255,0.92)" }}>
           <span style={{ fontSize:18 }}>📱</span>
-          <input type="tel" value={phone} onChange={handlePhoneChange} placeholder="Phone number (09xxxxxxxx)" maxLength={10} style={{ border:"none",outline:"none",fontSize:15,width:"100%",color:"#111" }}/>
+          <input type="tel" value={phone} onChange={handlePhoneChange} placeholder="Phone number (09xxxxxxxx)" maxLength={10} style={{ border:"none",outline:"none",fontSize:15,width:"100%",color:"#064E3B",fontWeight:600,background:"transparent" }}/>
         </div>
 
         {/* Password */}
-        <div style={{ display:"flex",alignItems:"center",border:"1px solid #e5e7eb",borderRadius:10,padding:"12px 16px",marginBottom:14,gap:12 }}>
+        <div style={{ display:"flex",alignItems:"center",border:"1px solid rgba(255,255,255,0.15)",borderRadius:10,padding:"12px 16px",marginBottom:14,gap:12,background:"rgba(255,255,255,0.92)" }}>
           <span style={{ fontSize:18 }}>🔒</span>
-          <input type={showPassword?"text":"password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="Create a password" style={{ border:"none",outline:"none",fontSize:15,width:"100%",color:"#111" }}/>
+          <input type={showPassword?"text":"password"} value={password} onChange={e => setPassword(e.target.value)} placeholder="Create a password" style={{ border:"none",outline:"none",fontSize:15,width:"100%",color:"#064E3B",fontWeight:600,background:"transparent" }}/>
           <button onClick={() => setShowPassword(!showPassword)} style={{ background:"none",border:"none",cursor:"pointer",fontSize:18,padding:0 }}>
             {showPassword ? "🙈" : "👁️"}
           </button>
         </div>
 
         {/* Confirm password */}
-        <div style={{ display:"flex",alignItems:"center",border:`1px solid ${confirmPassword && confirmPassword !== password ? "#fecaca" : "#e5e7eb"}`,borderRadius:10,padding:"12px 16px",marginBottom:20,gap:12 }}>
+        <div style={{ display:"flex",alignItems:"center",border:`1px solid ${confirmPassword && confirmPassword !== password ? "#fca5a5" : "rgba(255,255,255,0.15)"}`,borderRadius:10,padding:"12px 16px",marginBottom:22,gap:12,background:"rgba(255,255,255,0.92)" }}>
           <span style={{ fontSize:18 }}>🔒</span>
-          <input type={showConfirm?"text":"password"} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Confirm your password" style={{ border:"none",outline:"none",fontSize:15,width:"100%",color:"#111" }}/>
+          <input type={showConfirm?"text":"password"} value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} placeholder="Confirm your password" style={{ border:"none",outline:"none",fontSize:15,width:"100%",color:"#064E3B",fontWeight:600,background:"transparent" }}/>
           <button onClick={() => setShowConfirm(!showConfirm)} style={{ background:"none",border:"none",cursor:"pointer",fontSize:18,padding:0 }}>
             {showConfirm ? "🙈" : "👁️"}
           </button>
         </div>
         {confirmPassword && confirmPassword !== password && (
-          <p style={{ fontSize:12,color:"#dc2626",margin:"-14px 0 14px" }}>Passwords do not match</p>
+          <p style={{ fontSize:12,color:"#FCA5A5",margin:"-16px 0 16px" }}>Passwords do not match</p>
         )}
 
-        <button onClick={handleSignup} disabled={loading} style={{ width:"100%",background:"#064E3B",color:"#fff",border:"none",borderRadius:10,padding:"14px",fontSize:16,fontWeight:500,cursor:"pointer",opacity:loading?0.7:1,transition:"opacity 0.2s" }}>
+        <button onClick={handleSignup} disabled={loading} style={{ width:"100%",background:"#C9A25A",color:"#fff",border:"none",borderRadius:14,padding:"15px",fontSize:16,fontWeight:700,cursor:"pointer",opacity:loading?0.7:1,transition:"opacity 0.2s",boxShadow:"0 4px 14px rgba(217,119,6,0.4)" }}>
           {loading ? "Creating Account..." : "Create Account"}
         </button>
 
-        <p style={{ textAlign:"center",color:"#888",fontSize:13,marginTop:16 }}>
+        <p style={{ textAlign:"center",color:"rgba(255,255,255,0.55)",fontSize:13,marginTop:18 }}>
           Already have an account?{" "}
-          <a href="/login" style={{ color:"#064E3B",fontWeight:500 }}>Login</a>
+          <a href="/login" style={{ color:"#F5ECD7",fontWeight:700 }}>Login</a>
         </p>
+        </div>
       </div>
     </main>
   );

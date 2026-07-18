@@ -4,6 +4,7 @@ import { supabase } from "../supabaseClient";
 import { useRouter } from "next/navigation";
 import ChatWindow from "../ChatWindow";
 import NotificationBell from "../NotificationBell";
+import WizardShell from "../WizardShell";
 
 const SUBJECTS = [
   { name:"All", icon:"◈" },
@@ -113,33 +114,21 @@ function PostJobModal({ student, onClose, onPosted }) {
   };
 
   return (
-    <div style={{ position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",zIndex:300,display:"flex",alignItems:"center",justifyContent:"center",padding:16 }}>
-      <div style={{ background:"linear-gradient(160deg,#0a6648 0%,#c8d9c2 100%)",borderRadius:24,padding:"28px 20px",width:"100%",maxWidth:420,position:"relative" }}>
-        <style>{`@keyframes fadeUp2{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}.wiz-in{animation:fadeUp2 0.35s ease both;}`}</style>
-
-        {/* Close */}
-        <button onClick={onClose} style={{ position:"absolute",top:16,right:18,background:"rgba(255,255,255,0.2)",border:"none",borderRadius:"50%",width:32,height:32,fontSize:16,color:"#fff",cursor:"pointer" }}>✕</button>
-
-        {/* Progress */}
-        <div style={{ marginBottom:18 }}>
-          <div style={{ display:"flex",justifyContent:"space-between",marginBottom:6 }}>
-            <p style={{ color:"rgba(255,255,255,0.65)",fontSize:12,margin:0 }}>Step {step+1} of {TOTAL}</p>
-            <p style={{ color:"rgba(255,255,255,0.65)",fontSize:12,margin:0 }}>{Math.round(((step+1)/TOTAL)*100)}%</p>
-          </div>
-          <div style={{ background:"rgba(255,255,255,0.2)",borderRadius:10,height:5,overflow:"hidden" }}>
-            <div style={{ background:"#fff",height:"100%",width:`${((step+1)/TOTAL)*100}%`,borderRadius:10,transition:"width 0.4s ease" }}/>
-          </div>
+    <WizardShell step={step} totalSteps={TOTAL} icon={stepInfo[step].icon} title={stepInfo[step].title} subtitle={stepInfo[step].subtitle} error={error} onBack={onClose}
+      footer={
+        <div style={{ display:"flex",gap:12,marginTop:24 }}>
+          {step > 0 && (
+            <button onClick={()=>{setStep(s=>s-1);setError("");}}
+              style={{ flex:1,background:"#F3F4F6",color:"#4B5563",border:"none",borderRadius:14,padding:"14px",fontSize:14,fontWeight:600,cursor:"pointer",transition:"all 0.2s" }}>
+              ← Back
+            </button>
+          )}
+          <button onClick={next} disabled={loading}
+            style={{ flex:2,background:loading?"#E5E7EB":"#C9A25A",color:loading?"#9CA3AF":"#fff",border:"none",borderRadius:14,padding:"14px",fontSize:15,fontWeight:700,cursor:loading?"not-allowed":"pointer",boxShadow:loading?"none":"0 4px 14px rgba(201,162,90,0.3)",transition:"all 0.2s" }}>
+            {loading?"Posting…":step===4?"📢 Post Request":"Next →"}
+          </button>
         </div>
-
-        {/* Card */}
-        <div className="wiz-in" style={{ background:"#fff",borderRadius:18,padding:"22px 18px" }}>
-          <div style={{ textAlign:"center",marginBottom:18 }}>
-            <div style={{ fontSize:40,marginBottom:8 }}>{stepInfo[step].icon}</div>
-            <h3 style={{ fontSize:17,fontWeight:700,color:"#064E3B",margin:"0 0 4px" }}>{stepInfo[step].title}</h3>
-            <p style={{ fontSize:12,color:"#888",margin:0 }}>{stepInfo[step].subtitle}</p>
-          </div>
-
-          {error && <div style={{ background:"#fef2f2",borderRadius:10,padding:"10px 14px",marginBottom:12,color:"#dc2626",fontSize:13 }}>{error}</div>}
+      }>
 
           {/* Step 0 — Subject */}
           {step === 0 && (
@@ -218,21 +207,7 @@ function PostJobModal({ student, onClose, onPosted }) {
             </div>
           )}
 
-          <div style={{ display:"flex",gap:10,marginTop:20 }}>
-            {step > 0 && (
-              <button onClick={()=>{setStep(s=>s-1);setError("");}}
-                style={{ flex:1,background:"#f5f5f5",color:"#444",border:"none",borderRadius:12,padding:"13px",fontSize:14,fontWeight:500,cursor:"pointer" }}>
-                ← Back
-              </button>
-            )}
-            <button onClick={next} disabled={loading}
-              style={{ flex:2,background:loading?"#aaa":"#064E3B",color:"#fff",border:"none",borderRadius:12,padding:"13px",fontSize:15,fontWeight:700,cursor:loading?"not-allowed":"pointer" }}>
-              {loading?"Posting…":step===4?"📢 Post Request":"Next →"}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+          </WizardShell>
   );
 }
 
@@ -299,29 +274,21 @@ function EditProfileModal({ student, user, onClose, onSaved }) {
   };
 
   return (
-    <div style={{ position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",zIndex:300,display:"flex",alignItems:"center",justifyContent:"center",padding:16 }}>
-      <div style={{ background:"linear-gradient(160deg,#0a6648 0%,#c8d9c2 100%)",borderRadius:24,padding:"28px 20px",width:"100%",maxWidth:420,maxHeight:"90vh",overflowY:"auto" }}>
-        <style>{`@keyframes fadeUp3{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}.ep-in{animation:fadeUp3 0.35s ease both;}`}</style>
-        <button onClick={onClose} style={{ position:"absolute",top:16,right:18,background:"rgba(255,255,255,0.2)",border:"none",borderRadius:"50%",width:32,height:32,fontSize:16,color:"#fff",cursor:"pointer",zIndex:1 }}>✕</button>
-
-        <div style={{ marginBottom:18 }}>
-          <div style={{ display:"flex",justifyContent:"space-between",marginBottom:6 }}>
-            <p style={{ color:"rgba(255,255,255,0.65)",fontSize:12,margin:0 }}>Step {step+1} of {TOTAL}</p>
-            <p style={{ color:"rgba(255,255,255,0.65)",fontSize:12,margin:0 }}>{Math.round(((step+1)/TOTAL)*100)}%</p>
-          </div>
-          <div style={{ background:"rgba(255,255,255,0.2)",borderRadius:10,height:5,overflow:"hidden" }}>
-            <div style={{ background:"#fff",height:"100%",width:`${((step+1)/TOTAL)*100}%`,borderRadius:10,transition:"width 0.4s ease" }}/>
-          </div>
+    <WizardShell step={step} totalSteps={TOTAL} icon={stepInfo[step].icon} title={stepInfo[step].title} subtitle={stepInfo[step].subtitle} error={error} onBack={onClose}
+      footer={
+        <div style={{ display:"flex",gap:12,marginTop:24 }}>
+          {step > 0 && (
+            <button onClick={()=>{setStep(s=>s-1);setError("");}}
+              style={{ flex:1,background:"#F3F4F6",color:"#4B5563",border:"none",borderRadius:14,padding:"14px",fontSize:14,fontWeight:600,cursor:"pointer",transition:"all 0.2s" }}>
+              ← Back
+            </button>
+          )}
+          <button onClick={next} disabled={loading}
+            style={{ flex:2,background:loading?"#E5E7EB":"#C9A25A",color:loading?"#9CA3AF":"#fff",border:"none",borderRadius:14,padding:"14px",fontSize:15,fontWeight:700,cursor:loading?"not-allowed":"pointer",boxShadow:loading?"none":"0 4px 14px rgba(201,162,90,0.3)",transition:"all 0.2s" }}>
+            {loading?"Saving…":step===4?"Save Changes ✓":"Next →"}
+          </button>
         </div>
-
-        <div className="ep-in" style={{ background:"#fff",borderRadius:18,padding:"22px 18px" }}>
-          <div style={{ textAlign:"center",marginBottom:18 }}>
-            <div style={{ fontSize:38,marginBottom:8 }}>{stepInfo[step].icon}</div>
-            <h3 style={{ fontSize:17,fontWeight:700,color:"#064E3B",margin:"0 0 4px" }}>{stepInfo[step].title}</h3>
-            <p style={{ fontSize:12,color:"#888",margin:0 }}>{stepInfo[step].subtitle}</p>
-          </div>
-
-          {error && <div style={{ background:"#fef2f2",borderRadius:10,padding:"10px 14px",marginBottom:12,color:"#dc2626",fontSize:13 }}>{error}</div>}
+      }>
 
           {step === 0 && (
             <div>
@@ -404,21 +371,7 @@ function EditProfileModal({ student, user, onClose, onSaved }) {
             </div>
           )}
 
-          <div style={{ display:"flex",gap:10,marginTop:20 }}>
-            {step > 0 && (
-              <button onClick={()=>{setStep(s=>s-1);setError("");}}
-                style={{ flex:1,background:"#f5f5f5",color:"#444",border:"none",borderRadius:12,padding:"13px",fontSize:14,fontWeight:500,cursor:"pointer" }}>
-                ← Back
-              </button>
-            )}
-            <button onClick={next} disabled={loading}
-              style={{ flex:2,background:loading?"#aaa":"#064E3B",color:"#fff",border:"none",borderRadius:12,padding:"13px",fontSize:15,fontWeight:700,cursor:loading?"not-allowed":"pointer" }}>
-              {loading?"Saving…":step===4?"Save Changes ✓":"Next →"}
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+          </WizardShell>
   );
 }
 
@@ -448,7 +401,9 @@ function StudentSessionClock({ startTime }) {
 
 export default function StudentDashboard() {
   const [activeTab, setActiveTab] = useState("find");
-  const [bookingTab, setBookingTab] = useState("upcoming");
+  const [bookingsSubTab, setBookingsSubTab] = useState("active");
+  const [finishedFilter, setFinishedFilter] = useState("completed");
+  const [requestsFilter, setRequestsFilter] = useState("bids");
   const [tutors, setTutors] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -562,8 +517,11 @@ export default function StudentDashboard() {
   const pendingBookings = myBookings.filter(b => b.status === "pending");
   const confirmedBookings = myBookings.filter(b => b.status === "confirmed");
   const upcomingBookings = [...pendingBookings, ...confirmedBookings];
-  const previousBookings = myBookings.filter(b => b.status === "completed" || b.status === "cancelled");
-  const displayBookings = bookingTab === "upcoming" ? upcomingBookings : previousBookings;
+  const previousBookings = myBookings.filter(b => b.status === "completed" || b.status === "cancelled").sort((a,b)=>new Date(b.date_time)-new Date(a.date_time));
+  const bookingsForSubTab = bookingsSubTab === "active" ? upcomingBookings : bookingsSubTab === "finished" ? previousBookings.filter(b => b.status === finishedFilter) : [];
+  const jobsWithBids = myJobs.filter(j => (jobApplications[j.id] || []).length > 0);
+  const jobsWithoutBids = myJobs.filter(j => (jobApplications[j.id] || []).length === 0);
+  const requestsForFilter = requestsFilter === "bids" ? jobsWithBids : jobsWithoutBids;
 
   const firstName = user?.full_name?.split(" ")[0] ?? "";
   const hour = new Date().getHours();
@@ -634,9 +592,32 @@ export default function StudentDashboard() {
   const [editingJob, setEditingJob] = useState(null);
 
   const handleAcceptSession = async (bookingId) => {
-    const { error: err } = await supabase.from("bookings").update({ session_accepted: true }).eq("id", bookingId);
+    const now = new Date().toISOString();
+    let { error: err } = await supabase.from("bookings").update({ session_accepted: true, session_accepted_at: now }).eq("id", bookingId);
+    // session_accepted_at may not exist yet in every deployment — degrade gracefully
+    if (err?.message?.includes("session_accepted_at")) {
+      const retry = await supabase.from("bookings").update({ session_accepted: true }).eq("id", bookingId);
+      err = retry.error;
+    }
     if (err) return;
-    setMyBookings(myBookings.map(b => b.id === bookingId ? { ...b, session_accepted: true } : b));
+    setMyBookings(myBookings.map(b => b.id === bookingId ? { ...b, session_accepted: true, session_accepted_at: now } : b));
+  };
+
+  const handleDeclineSession = async (bookingId) => {
+    const { error: err } = await supabase.from("bookings").update({ session_start_time: null, session_accepted: false }).eq("id", bookingId);
+    if (err) return;
+    setMyBookings(myBookings.map(b => b.id === bookingId ? { ...b, session_start_time: null, session_accepted: false } : b));
+    const booking = myBookings.find(b => b.id === bookingId);
+    const tutorUserId = booking?.tutor_profiles?.user_id;
+    if (tutorUserId) {
+      await supabase.from("notifications").insert([{
+        user_id: tutorUserId,
+        type: "session_declined",
+        title: "Not ready to start yet",
+        body: `${firstName || "Your student"} declined the session start — try again when they're online.`,
+        link_booking_id: bookingId,
+      }]);
+    }
   };
 
   const formatSessionTime = (startTime) => {
@@ -690,6 +671,57 @@ export default function StudentDashboard() {
 
       {showPostJob && <PostJobModal student={student} onClose={() => setShowPostJob(false)} onPosted={handleJobPosted}/>}
       {showEditProfile && <EditProfileModal student={student} user={user} onClose={() => setShowEditProfile(false)} onSaved={handleProfileSaved}/>}
+
+      {editingJob && (
+        <div style={{ position:"fixed",inset:0,background:"rgba(2,10,8,0.82)",backdropFilter:"blur(10px)",WebkitBackdropFilter:"blur(10px)",zIndex:300,display:"flex",alignItems:"center",justifyContent:"center",padding:16 }}>
+          <div style={{ background:"linear-gradient(160deg, #124b37 0%, #0a2e22 100%)",borderRadius:28,width:"100%",maxWidth:420,maxHeight:"90vh",boxShadow:"0 30px 90px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.12)",position:"relative",overflow:"hidden" }}>
+            <div style={{ position:"absolute",width:220,height:220,borderRadius:"50%",background:"#10b981",top:-60,left:-60,filter:"blur(60px)",opacity:0.25,pointerEvents:"none" }}/>
+            <div style={{ position:"absolute",width:170,height:170,borderRadius:"50%",background:"#C9A25A",bottom:-60,right:-60,filter:"blur(60px)",opacity:0.2,pointerEvents:"none" }}/>
+            <div style={{ position:"relative",padding:24,maxHeight:"90vh",overflowY:"auto" }}>
+
+              <div style={{ display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:16 }}>
+                <div>
+                  <p style={{ fontSize:18,fontWeight:700,color:"#fff",margin:"0 0 2px" }}>✏️ Edit Request</p>
+                  <p style={{ fontSize:12,color:"rgba(255,255,255,0.6)",margin:0 }}>Update your budget or notes</p>
+                </div>
+                <button onClick={()=>setEditingJob(null)} style={{ background:"rgba(255,255,255,0.15)",border:"none",borderRadius:"50%",width:32,height:32,fontSize:16,cursor:"pointer",color:"#fff" }}>✕</button>
+              </div>
+
+              <div style={{ background:"rgba(255,255,255,0.12)",backdropFilter:"blur(16px)",border:"1px solid rgba(255,255,255,0.2)",borderRadius:16,padding:16,marginBottom:14 }}>
+                <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:10 }}>
+                  <div>
+                    <p style={{ fontSize:11,color:"rgba(255,255,255,0.7)",margin:"0 0 8px",textTransform:"uppercase",letterSpacing:0.5,fontWeight:600 }}>Min (ETB)</p>
+                    <input type="number" value={editingJob.budgetMin} onChange={e=>setEditingJob(j=>({...j,budgetMin:e.target.value}))} onKeyDown={e=>["-","e","+"].includes(e.key)&&e.preventDefault()}
+                      style={{ width:"100%",border:"1px solid rgba(255,255,255,0.3)",borderRadius:10,padding:"11px 14px",fontSize:15,fontWeight:700,color:"#064E3B",outline:"none",boxSizing:"border-box",background:"rgba(255,255,255,0.92)" }}/>
+                  </div>
+                  <div>
+                    <p style={{ fontSize:11,color:"rgba(255,255,255,0.7)",margin:"0 0 8px",textTransform:"uppercase",letterSpacing:0.5,fontWeight:600 }}>Max (ETB)</p>
+                    <input type="number" value={editingJob.budgetMax} onChange={e=>setEditingJob(j=>({...j,budgetMax:e.target.value}))} onKeyDown={e=>["-","e","+"].includes(e.key)&&e.preventDefault()}
+                      style={{ width:"100%",border:"1px solid rgba(255,255,255,0.3)",borderRadius:10,padding:"11px 14px",fontSize:15,fontWeight:700,color:"#064E3B",outline:"none",boxSizing:"border-box",background:"rgba(255,255,255,0.92)" }}/>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ background:"rgba(255,255,255,0.12)",backdropFilter:"blur(16px)",border:"1px solid rgba(255,255,255,0.2)",borderRadius:16,padding:16,marginBottom:16 }}>
+                <p style={{ fontSize:11,color:"rgba(255,255,255,0.7)",margin:"0 0 8px",textTransform:"uppercase",letterSpacing:0.5,fontWeight:600 }}>Notes</p>
+                <textarea value={editingJob.notes} onChange={e=>setEditingJob(j=>({...j,notes:e.target.value}))} rows={4}
+                  style={{ width:"100%",border:"1px solid rgba(255,255,255,0.3)",borderRadius:10,padding:"11px 14px",fontSize:14,color:"#111",outline:"none",resize:"none",boxSizing:"border-box",lineHeight:1.6,background:"rgba(255,255,255,0.92)" }}/>
+              </div>
+
+              <div style={{ display:"flex",gap:12 }}>
+                <button onClick={()=>setEditingJob(null)}
+                  style={{ flex:1,background:"rgba(255,255,255,0.12)",color:"#fff",border:"1px solid rgba(255,255,255,0.25)",borderRadius:14,padding:"14px",fontSize:14,fontWeight:600,cursor:"pointer" }}>
+                  Cancel
+                </button>
+                <button onClick={handleSaveEditJob}
+                  style={{ flex:2,background:"#C9A25A",color:"#fff",border:"none",borderRadius:14,padding:"14px",fontSize:15,fontWeight:700,cursor:"pointer",boxShadow:"0 4px 14px rgba(217,119,6,0.4)" }}>
+                  Save Changes ✓
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Header */}
       <div style={{ background:"#064E3B", padding:"20px 20px 72px", position:"relative", overflow:"hidden" }}>
@@ -747,7 +779,7 @@ export default function StudentDashboard() {
                 <p style={{ color:"rgba(255,255,255,0.7)",fontSize:12,margin:0,lineHeight:1.5 }}>Post your request and let tutors come to you.</p>
               </div>
               <button onClick={() => setShowPostJob(true)}
-                style={{ background:"#D97706",color:"#fff",border:"none",borderRadius:12,padding:"10px 16px",fontSize:13,fontWeight:700,cursor:"pointer",whiteSpace:"nowrap" }}>
+                style={{ background:"#C9A25A",color:"#fff",border:"none",borderRadius:12,padding:"10px 16px",fontSize:13,fontWeight:700,cursor:"pointer",whiteSpace:"nowrap" }}>
                 Post Job
               </button>
             </div>
@@ -886,355 +918,295 @@ export default function StudentDashboard() {
         )}
 
         {/* ── MY LESSONS ───────────────────────────────────────────────── */}
-        {activeTab === "bookings" && (
-          <div className="fade-up">
-            {pendingBookings.length > 0 && (
-              <div style={{ background:"#FFF8EC",border:"1.5px solid #F59E0B",borderRadius:14,padding:"12px 16px",marginBottom:16,display:"flex",alignItems:"center",gap:12 }}>
-                <div style={{ width:10,height:10,borderRadius:"50%",background:"#F59E0B",animation:"pulse 1.5s ease-in-out infinite",flexShrink:0 }}/>
-                <p style={{ fontSize:13,color:"#B45309",fontWeight:600,margin:0 }}>
-                  {pendingBookings.length} booking{pendingBookings.length>1?"s":""} waiting for tutor confirmation — pinned below
-                </p>
-              </div>
-            )}
+{activeTab === "bookings" && (
+  <div className="fade-up">
+    {pendingBookings.length > 0 && bookingsSubTab !== "active" && (
+      <div onClick={() => setBookingsSubTab("active")}
+        style={{ background:"#FFF8EC",border:"1.5px solid #F59E0B",borderRadius:14,padding:"12px 16px",marginBottom:16,display:"flex",alignItems:"center",gap:12,cursor:"pointer" }}>
+        <div style={{ width:10,height:10,borderRadius:"50%",background:"#F59E0B",animation:"pulse 1.5s ease-in-out infinite",flexShrink:0 }}/>
+        <p style={{ fontSize:13,color:"#B45309",fontWeight:600,margin:0 }}>
+          {pendingBookings.length} booking{pendingBookings.length>1?"s":""} waiting for tutor confirmation — tap to view
+        </p>
+      </div>
+    )}
 
-            <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:16 }}>
-              {[
-                { label:"Upcoming",value:upcomingBookings.length,icon:"📅",accent:"#064E3B" },
-                { label:"Completed",value:previousBookings.filter(b=>b.status==="completed").length,icon:"✅",accent:"#0369A1" },
-              ].map(stat=>(
-                <div key={stat.label} style={{ background:"#fff",borderRadius:14,padding:"16px",boxShadow:"0 2px 8px rgba(0,0,0,0.05)",display:"flex",alignItems:"center",gap:12 }}>
-                  <div style={{ width:42,height:42,borderRadius:12,background:`${stat.accent}12`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:20 }}>{stat.icon}</div>
-                  <div>
-                    <p style={{ fontSize:22,fontWeight:700,color:stat.accent,margin:0,lineHeight:1 }}>{stat.value}</p>
-                    <p style={{ fontSize:11,color:"#9CA3AF",margin:"3px 0 0",fontWeight:500 }}>{stat.label}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+    <div style={{ display:"flex",background:"#fff",borderRadius:12,padding:4,gap:4,marginBottom:16,boxShadow:"0 2px 8px rgba(0,0,0,0.05)" }}>
+      {[
+        { id:"active", label:"Active", count:upcomingBookings.length },
+        { id:"requests", label:"Requests", count:myJobs.length },
+        { id:"finished", label:"Finished", count:previousBookings.length },
+      ].map(t=>(
+        <button key={t.id} className="tab-btn" onClick={()=>setBookingsSubTab(t.id)}
+          style={{ flex:1,padding:"9px 4px",borderRadius:9,border:"none",background:bookingsSubTab===t.id?"#064E3B":"transparent",color:bookingsSubTab===t.id?"#fff":"#9CA3AF",fontSize:12,fontWeight:600,cursor:"pointer" }}>
+          {t.label}{t.count>0?` (${t.count})`:""}
+        </button>
+      ))}
+    </div>
 
-            <div style={{ display:"flex",background:"#fff",borderRadius:12,padding:4,gap:4,marginBottom:16,boxShadow:"0 2px 8px rgba(0,0,0,0.05)" }}>
-              {[
-                { id:"upcoming",label:`Upcoming (${upcomingBookings.length})` },
-                { id:"previous",label:`History (${previousBookings.length})` },
-              ].map(t=>(
-                <button key={t.id} className="tab-btn" onClick={() => setBookingTab(t.id)}
-                  style={{ flex:1,padding:"9px",borderRadius:10,border:"none",background:bookingTab===t.id?"#064E3B":"transparent",color:bookingTab===t.id?"#fff":"#9CA3AF",fontSize:13,fontWeight:600,cursor:"pointer" }}>
-                  {t.label}
-                </button>
-              ))}
-            </div>
+    {bookingsSubTab==="finished" && (
+      <div style={{ display:"flex",gap:8,marginBottom:16 }}>
+        {[{ id:"completed",label:"Completed" },{ id:"cancelled",label:"Cancelled" }].map(f=>(
+          <button key={f.id} onClick={()=>setFinishedFilter(f.id)}
+            style={{ flex:1,padding:"7px 4px",borderRadius:20,border:`1px solid ${finishedFilter===f.id?"#064E3B":"#E5E7EB"}`,background:finishedFilter===f.id?"#064E3B":"#fff",color:finishedFilter===f.id?"#fff":"#9CA3AF",fontSize:12,fontWeight:600,cursor:"pointer" }}>
+            {f.label}
+          </button>
+        ))}
+      </div>
+    )}
 
-            {displayBookings.length === 0 && (
-              <div style={{ textAlign:"center",padding:"48px 24px" }}>
-                <div style={{ width:64,height:64,borderRadius:"50%",background:"#F3F4F6",display:"flex",alignItems:"center",justifyContent:"center",fontSize:28,margin:"0 auto 16px" }}>
-                  {bookingTab==="upcoming"?"📭":"🕐"}
-                </div>
-                <p style={{ color:"#374151",fontWeight:600,fontSize:15,margin:"0 0 6px" }}>
-                  {bookingTab==="upcoming"?"No upcoming lessons":"No lesson history yet"}
-                </p>
-                {bookingTab==="upcoming" && (
-                  <button onClick={() => setActiveTab("find")}
-                    style={{ background:"#064E3B",color:"#fff",border:"none",borderRadius:10,padding:"10px 22px",fontSize:13,fontWeight:600,cursor:"pointer" }}>
-                    Find a Tutor
-                  </button>
+    {bookingsSubTab==="requests" && (
+      <div style={{ display:"flex",gap:8,marginBottom:16 }}>
+        {[
+          { id:"bids",label:`Has Bids (${jobsWithBids.length})` },
+          { id:"nobids",label:`No Bids (${jobsWithoutBids.length})` },
+        ].map(f=>(
+          <button key={f.id} onClick={()=>setRequestsFilter(f.id)}
+            style={{ flex:1,padding:"7px 4px",borderRadius:20,border:`1px solid ${requestsFilter===f.id?"#064E3B":"#E5E7EB"}`,background:requestsFilter===f.id?"#064E3B":"#fff",color:requestsFilter===f.id?"#fff":"#9CA3AF",fontSize:12,fontWeight:600,cursor:"pointer" }}>
+            {f.label}
+          </button>
+        ))}
+      </div>
+    )}
+
+    {bookingsSubTab!=="requests" && bookingsForSubTab.length === 0 && (
+      <div style={{ textAlign:"center",padding:"48px 24px" }}>
+        <div style={{ width:64,height:64,borderRadius:"50%",background:"#F3F4F6",display:"flex",alignItems:"center",justifyContent:"center",fontSize:28,margin:"0 auto 16px" }}>
+          {bookingsSubTab==="finished"?"🕐":"📭"}
+        </div>
+        <p style={{ color:"#374151",fontWeight:600,fontSize:15,margin:"0 0 6px" }}>
+          {bookingsSubTab==="active" && "No active lessons right now"}
+          {bookingsSubTab==="finished" && finishedFilter==="completed" && "No completed lessons yet"}
+          {bookingsSubTab==="finished" && finishedFilter==="cancelled" && "No cancelled lessons"}
+        </p>
+        {bookingsSubTab==="active" && (
+          <button onClick={() => setActiveTab("find")}
+            style={{ background:"#064E3B",color:"#fff",border:"none",borderRadius:10,padding:"10px 22px",fontSize:13,fontWeight:600,cursor:"pointer" }}>
+            Find a Tutor
+          </button>
+        )}
+      </div>
+    )}
+
+    {bookingsSubTab!=="requests" && bookingsForSubTab.map((booking) => {
+      const cfg = STATUS_CONFIG[booking.status] ?? STATUS_CONFIG.pending;
+      const subjectClean = booking.subject?.split(",")[0];
+      const date = new Date(booking.date_time);
+      const planLine = [
+        booking.sessions_per_month>0 ? `${booking.sessions_per_month} sessions/mo` : null,
+        booking.duration_months>0 ? `${booking.duration_months} mo plan` : null,
+        booking.monthly_total>0 ? `${booking.monthly_total.toLocaleString()} ETB/mo` : null,
+      ].filter(Boolean).join(" · ");
+      return (
+        <div key={booking.id} className="card"
+          style={{ background:"#fff",borderRadius:16,border:"1px solid rgba(6,78,59,0.08)",padding:"16px",marginBottom:12,boxShadow:"0 2px 10px rgba(0,0,0,0.05)" }}>
+
+          <div style={{ display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8 }}>
+            <span style={{ background:"#F0FDF4",color:"#166534",borderRadius:8,padding:"4px 10px",fontSize:11,fontWeight:700 }}>{subjectClean}</span>
+            <span style={{ display:"flex",alignItems:"center",gap:5,background:cfg.bg,color:cfg.color,borderRadius:20,padding:"4px 10px",fontSize:11,fontWeight:600 }}>
+              <span style={{ width:6,height:6,borderRadius:"50%",background:cfg.dot,display:"inline-block" }}/>
+              {cfg.label}
+            </span>
+          </div>
+
+          <p style={{ fontSize:13,fontWeight:600,color:"#111",margin:"0 0 3px" }}>
+            {booking.tutor_profiles?.users?.full_name || "Tutor"}
+          </p>
+          <p style={{ fontSize:12,color:"#9CA3AF",margin:"0 0 10px" }}>
+            {booking.session_type==="face_to_face"?"📍":"💻"} {date.toLocaleString("en-US",{ weekday:"short", month:"short", day:"numeric", hour:"2-digit", minute:"2-digit" })}
+            {planLine ? ` · ${planLine}` : ""}
+          </p>
+
+          {booking.status==="cancelled" && booking.decline_reason && (
+            <p style={{ fontSize:12,color:"#9F1239",background:"#FFF1F2",borderRadius:8,padding:"8px 10px",margin:"0 0 10px" }}>Declined: {booking.decline_reason}</p>
+          )}
+
+          {booking.status === "confirmed" && (
+            <div style={{ background:"#F0FDF4",border:"1px solid #D1FAE5",borderRadius:10,padding:"10px 12px",marginBottom:10 }}>
+              <div style={{ display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:booking.payment_status==="paid"?0:6 }}>
+                <span style={{ fontSize:11,fontWeight:600,color:booking.payment_status==="paid"?"#065F46":"#B45309" }}>
+                  {booking.payment_status==="paid" ? "💰 Paid this cycle" : "⏳ Payment due"}
+                </span>
+                {booking.payment_status!=="paid" && (
+                  <span style={{ fontSize:14,fontWeight:800,color:"#B45309" }}>{(booking.monthly_total||0).toLocaleString()} ETB</span>
                 )}
               </div>
-            )}
+              {booking.payment_status!=="paid" && (
+                <p style={{ fontSize:11,color:"#6B7280",margin:0 }}>
+                  {booking.sessions_per_month} sessions × {booking.hourly_rate} ETB
+                  {booking.transport_fee > 0 ? ` + ${booking.transport_fee} ETB transport` : ""}
+                </p>
+              )}
+            </div>
+          )}
 
-            {displayBookings.map((booking) => {
-              const cfg = STATUS_CONFIG[booking.status] ?? STATUS_CONFIG.pending;
-              const isPending = booking.status === "pending";
-              const subjectClean = booking.subject?.split(",")[0];
-              const date = new Date(booking.date_time);
-              return (
-                <div key={booking.id} className="card"
-                  style={{ background:"#fff",borderRadius:18,padding:"18px",marginBottom:12,boxShadow:isPending?"0 0 0 2px #F59E0B, 0 4px 16px rgba(245,158,11,0.12)":"0 2px 10px rgba(0,0,0,0.05)" }}>
-                  {isPending && (
-                    <div style={{ display:"flex",alignItems:"center",gap:6,marginBottom:10,background:"#FFF8EC",borderRadius:8,padding:"6px 12px" }}>
-                      <div style={{ width:8,height:8,borderRadius:"50%",background:"#F59E0B",animation:"pulse 1.5s ease-in-out infinite" }}/>
-                      <span style={{ fontSize:12,color:"#B45309",fontWeight:700 }}>📌 Pinned — Awaiting tutor confirmation</span>
-                    </div>
-                  )}
-                  <div style={{ display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14 }}>
-                    <span style={{ background:"#F0FDF4",color:"#166534",borderRadius:8,padding:"5px 12px",fontSize:12,fontWeight:700,letterSpacing:0.3 }}>{subjectClean}</span>
-                    <span style={{ display:"flex",alignItems:"center",gap:5,background:cfg.bg,color:cfg.color,borderRadius:20,padding:"4px 10px",fontSize:11,fontWeight:600 }}>
-                      <span style={{ width:6,height:6,borderRadius:"50%",background:cfg.dot,display:"inline-block" }}/>
-                      {cfg.label}
-                    </span>
-                  </div>
-                  <div style={{ display:"flex",alignItems:"center",gap:12,marginBottom:10 }}>
-                    <div style={{ width:42,height:42,borderRadius:12,background:"#F0FDF4",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",flexShrink:0 }}>
-                      <span style={{ fontSize:10,fontWeight:700,color:"#166534",textTransform:"uppercase",lineHeight:1 }}>{date.toLocaleString("en-US",{month:"short"})}</span>
-                      <span style={{ fontSize:20,fontWeight:700,color:"#064E3B",lineHeight:1.1 }}>{date.getDate()}</span>
-                    </div>
-                    <div>
-                      <p style={{ fontWeight:600,fontSize:14,color:"#111",margin:"0 0 2px" }}>{date.toLocaleString("en-US",{ weekday:"long" })} · {date.toLocaleString("en-US",{ hour:"2-digit",minute:"2-digit" })}</p>
-                      <p style={{ fontSize:13,color:"#6B7280",margin:0 }}>with {booking.tutor_profiles?.users?.full_name}</p>
-                    </div>
-                  </div>
-                  {booking.sessions_per_month > 0 && (
-                    <div style={{ background:"#F5ECD7",borderRadius:10,padding:"10px 12px",marginBottom:10 }}>
-                      <div style={{ display:"flex",justifyContent:"space-between" }}>
-                        <span style={{ fontSize:12,color:"#555" }}>Sessions/month</span>
-                        <span style={{ fontSize:12,fontWeight:600,color:"#064E3B" }}>{booking.sessions_per_month}</span>
+          {(booking.status === "pending" || booking.status === "confirmed") && (
+            <button onClick={() => setChatBooking(booking)}
+              style={{ width:"100%", background:"#F0FDF4", color:"#064E3B",
+                border:"1.5px solid #D1FAE5", borderRadius:10, padding:"9px",
+                fontSize:12, fontWeight:600, cursor:"pointer", marginBottom:8,
+                position:"relative" }}>
+              💬 Message {booking.tutor_profiles?.users?.full_name?.split(" ")[0]}
+              {unreadCounts[booking.id] > 0 && (
+                <span style={{ position:"absolute", top:-6, right:-6, background:"#C9A25A",
+                  color:"#fff", borderRadius:"50%", width:18, height:18, fontSize:10,
+                  display:"flex", alignItems:"center", justifyContent:"center", fontWeight:700 }}>
+                  {unreadCounts[booking.id]}
+                </span>
+              )}
+            </button>
+          )}
+
+          {booking.status==="confirmed" && booking.session_start_time && !booking.session_accepted && (
+            <div style={{ background:"#FFF8EC",border:"1.5px solid #F59E0B",borderRadius:10,padding:"12px 14px" }}>
+              <p style={{ fontSize:12,color:"#B45309",fontWeight:600,margin:"0 0 8px" }}>🔔 Tutor wants to start the session</p>
+              <div style={{ display:"flex", gap:8 }}>
+                <button onClick={()=>handleDeclineSession(booking.id)}
+                  style={{ flex:1,background:"#fff",color:"#dc2626",border:"1.5px solid #fecaca",borderRadius:10,padding:"9px",fontSize:12,fontWeight:600,cursor:"pointer" }}>
+                  ✕ Not yet
+                </button>
+                <button onClick={()=>handleAcceptSession(booking.id)}
+                  style={{ flex:2,background:"#064E3B",color:"#fff",border:"none",borderRadius:10,padding:"9px",fontSize:12,fontWeight:700,cursor:"pointer" }}>
+                  ✅ Accept & Start
+                </button>
+              </div>
+            </div>
+          )}
+          {booking.status==="confirmed" && booking.session_start_time && booking.session_accepted && (
+            <StudentSessionClock startTime={booking.session_accepted_at || booking.session_start_time}/>
+          )}
+          {booking.status==="confirmed" && !booking.session_start_time && (
+            <p style={{ fontSize:11,color:"#9CA3AF",textAlign:"center",margin:0,fontStyle:"italic" }}>Waiting for your tutor to start the session</p>
+          )}
+          {booking.status==="completed" && (
+            <a href={`/rating?bookingId=${booking.id}`} className="btn-primary" style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:6,width:"100%",background:"#F6ECD9",color:"#8A6B33",borderRadius:10,padding:"11px",fontSize:12,fontWeight:700,textDecoration:"none",boxSizing:"border-box" }}>⭐ Rate this session</a>
+          )}
+          {booking.status==="pending" && (
+            <p style={{ fontSize:11,color:"#B45309",textAlign:"center",margin:0,fontWeight:500,background:"#FFF8EC",borderRadius:10,padding:"9px" }}>⏳ Waiting for tutor confirmation</p>
+          )}
+        </div>
+      );
+    })}
+
+    {bookingsSubTab==="requests" && requestsForFilter.length === 0 && (
+      <div style={{ textAlign:"center",padding:"48px 24px" }}>
+        <div style={{ width:64,height:64,borderRadius:"50%",background:"#F3F4F6",display:"flex",alignItems:"center",justifyContent:"center",fontSize:28,margin:"0 auto 16px" }}>📢</div>
+        <p style={{ color:"#374151",fontWeight:600,fontSize:15,margin:"0 0 6px" }}>
+          {requestsFilter==="bids" ? "No requests with bids yet" : "No open requests without bids"}
+        </p>
+        {myJobs.length===0 && (
+          <button onClick={() => setActiveTab("find")}
+            style={{ background:"#064E3B",color:"#fff",border:"none",borderRadius:10,padding:"10px 22px",fontSize:13,fontWeight:600,cursor:"pointer" }}>
+            Post a Request
+          </button>
+        )}
+      </div>
+    )}
+
+    {bookingsSubTab==="requests" && requestsForFilter.map(job => {
+      const apps = jobApplications[job.id] || [];
+      const isExpanded = expandedJob === job.id;
+      return (
+        <div key={job.id} style={{ background:"#fff",borderRadius:16,border:`1px solid ${job.status==="open"?"rgba(201,162,90,0.4)":"rgba(6,78,59,0.08)"}`,padding:"16px",marginBottom:12,boxShadow:"0 2px 10px rgba(0,0,0,0.05)" }}>
+          <div style={{ display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:6 }}>
+            <div>
+              <span style={{ fontSize:14,fontWeight:700,color:"#064E3B" }}>{job.subject}</span>
+              <span style={{ fontSize:12,color:"#9CA3AF",marginLeft:8 }}>{job.grade_level}</span>
+            </div>
+            <span style={{ fontSize:11,padding:"3px 10px",borderRadius:20,background:job.status==="open"?"#F6ECD9":"#F3F4F6",color:job.status==="open"?"#8A6B33":"#9CA3AF",fontWeight:600 }}>
+              {job.status==="open"?"🟡 Open":"Closed"}
+            </span>
+          </div>
+          <p style={{ fontSize:12,color:"#9CA3AF",margin:"0 0 8px" }}>
+            {job.days_per_week}x/week · {job.budget_min?.toLocaleString()}–{job.budget_max?.toLocaleString()} ETB/mo{job.sub_city ? ` · ${job.sub_city}` : ""}
+          </p>
+          {job.notes && <p style={{ fontSize:12,color:"#6B7280",margin:"0 0 10px",fontStyle:"italic",display:"-webkit-box",WebkitLineClamp:2,WebkitBoxOrient:"vertical",overflow:"hidden" }}>{job.notes}</p>}
+
+          <button onClick={() => setExpandedJob(isExpanded ? null : job.id)}
+            style={{ width:"100%",background:apps.length>0?"#064E3B":"#F3F4F6",color:apps.length>0?"#fff":"#9CA3AF",border:"none",borderRadius:10,padding:"10px 12px",fontSize:12,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"space-between" }}>
+            <span>{apps.length > 0 ? `🎯 ${apps.length} bid${apps.length>1?"s":""}` : "📭 No bids yet"}</span>
+            {apps.length > 0 && <span style={{ fontSize:11,opacity:0.75 }}>{isExpanded?"▲ Hide":"▼ View"}</span>}
+          </button>
+
+          {isExpanded && apps.length > 0 && (
+            <div style={{ marginTop:10 }}>
+              {apps.map((app) => {
+                const tutorName = app.tutor_profiles?.users?.full_name ?? "Tutor";
+                const tutorPhone = app.tutor_profiles?.users?.phone_number;
+                const tutorRate = app.tutor_profiles?.hourly_rate;
+                const tutorCity = app.tutor_profiles?.sub_city;
+                return (
+                  <div key={app.id} style={{ background:"#F9FAFB",borderRadius:12,padding:"12px",marginBottom:8,border:"1px solid #E5E7EB" }}>
+                    <div style={{ display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:8 }}>
+                      <div style={{ display:"flex",alignItems:"center",gap:8 }}>
+                        <div style={{ width:34,height:34,borderRadius:"50%",background:"#064E3B",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:700,fontSize:13,flexShrink:0 }}>
+                          {tutorName.charAt(0)}
+                        </div>
+                        <div>
+                          <p style={{ fontWeight:700,fontSize:13,color:"#111",margin:0 }}>{tutorName}</p>
+                          {tutorCity && <p style={{ fontSize:10,color:"#9CA3AF",margin:"1px 0 0" }}>📍 {tutorCity}</p>}
+                        </div>
                       </div>
-                      {booking.duration_months > 0 && (
-                        <div style={{ display:"flex",justifyContent:"space-between",marginTop:4 }}>
-                          <span style={{ fontSize:12,color:"#555" }}>Plan duration</span>
-                          <span style={{ fontSize:12,fontWeight:600,color:"#064E3B" }}>{booking.duration_months} month{booking.duration_months>1?"s":""}</span>
-                        </div>
-                      )}
-                      {booking.session_days?.length > 0 && (
-                        <div style={{ display:"flex",justifyContent:"space-between",marginTop:4 }}>
-                          <span style={{ fontSize:12,color:"#555" }}>Days</span>
-                          <span style={{ fontSize:12,fontWeight:600,color:"#064E3B" }}>{booking.session_days.join(", ")}</span>
-                        </div>
-                      )}
-                      {booking.grand_total > 0 ? (
-                        <div style={{ display:"flex",justifyContent:"space-between",marginTop:4 }}>
-                          <span style={{ fontSize:12,color:"#555" }}>Total ({booking.duration_months} mo)</span>
-                          <span style={{ fontSize:13,fontWeight:700,color:"#064E3B" }}>{booking.grand_total?.toLocaleString()} ETB</span>
-                        </div>
-                      ) : booking.monthly_total > 0 ? (
-                        <div style={{ display:"flex",justifyContent:"space-between",marginTop:4 }}>
-                          <span style={{ fontSize:12,color:"#555" }}>Monthly total</span>
-                          <span style={{ fontSize:13,fontWeight:700,color:"#064E3B" }}>{booking.monthly_total?.toLocaleString()} ETB</span>
-                        </div>
-                      ) : null}
+                      <div style={{ textAlign:"right" }}>
+                        {app.bid_amount ? (
+                          <p style={{ fontSize:14,fontWeight:700,color:"#064E3B",margin:0 }}>{app.bid_amount.toLocaleString()} <span style={{ fontSize:10,color:"#9CA3AF",fontWeight:400 }}>ETB/mo</span></p>
+                        ) : tutorRate ? (
+                          <p style={{ fontSize:13,fontWeight:700,color:"#064E3B",margin:0 }}>{tutorRate} <span style={{ fontSize:10,color:"#9CA3AF",fontWeight:400 }}>ETB/hr</span></p>
+                        ) : null}
+                      </div>
                     </div>
-                  )}
-                  <p style={{ fontSize:12,color:"#9CA3AF",margin:"0 0 12px",display:"flex",alignItems:"center",gap:6 }}>
-                    <span>{booking.session_type==="face_to_face"?"📍":"💻"}</span>
-                    {booking.session_type==="face_to_face"?"In-person session":"Online session"}
-                  </p>
-                  
-                  {booking.status==="cancelled"&&booking.decline_reason&&(
-                    <div style={{ background:"#FFF1F2",border:"1px solid #FECDD3",borderRadius:10,padding:"10px 12px",marginBottom:12 }}>
-                      <p style={{ fontSize:12,color:"#9F1239",margin:0,fontWeight:500 }}>Decline reason: {booking.decline_reason}</p>
-                    </div>
-                  )}
 
-                  {booking.status === "confirmed" && (
-                    <div style={{ display:"flex", alignItems:"center", gap:6,
-                      background:booking.payment_status==="paid"?"#ECFDF5":"#FFF8EC",
-                      borderRadius:10, padding:"8px 12px", marginBottom:10 }}>
-                      <span style={{ fontSize:12, fontWeight:600,
-                        color:booking.payment_status==="paid"?"#065F46":"#B45309" }}>
-                        {booking.payment_status==="paid" ? "💰 Paid this cycle" : "⏳ Payment due to tutor"}
-                      </span>
-                    </div>
-                  )}
-                  {(booking.status === "pending" || booking.status === "confirmed") && (
-                    <button onClick={() => setChatBooking(booking)}
-                      style={{ width:"100%", background:"#F0FDF4", color:"#064E3B",
-                        border:"1.5px solid #D1FAE5", borderRadius:10, padding:"10px",
-                        fontSize:13, fontWeight:600, cursor:"pointer", marginBottom:10,
-                        position:"relative" }}>
-                      💬 Message {booking.tutor_profiles?.users?.full_name?.split(" ")[0]}
-                      {unreadCounts[booking.id] > 0 && (
-                        <span style={{ position:"absolute", top:-6, right:-6, background:"#D97706",
-                          color:"#fff", borderRadius:"50%", width:18, height:18, fontSize:10,
-                          display:"flex", alignItems:"center", justifyContent:"center", fontWeight:700 }}>
-                          {unreadCounts[booking.id]}
-                        </span>
-                      )}
-                    </button>
-                  )}
+                    {app.message && (
+                      <p style={{ fontSize:12,color:"#555",margin:"0 0 8px",lineHeight:1.5,background:"#fff",borderRadius:8,padding:"8px 10px",borderLeft:"3px solid #064E3B" }}>
+                        {app.message}
+                      </p>
+                    )}
 
-                  {booking.status==="confirmed" && booking.session_start_time && !booking.session_accepted && (
-                    <div style={{ background:"#FFF8EC",border:"1.5px solid #F59E0B",borderRadius:10,padding:"12px 14px",marginBottom:10 }}>
-                      <p style={{ fontSize:13,color:"#B45309",fontWeight:600,margin:"0 0 8px" }}>🔔 Your tutor started the session</p>
-                      <button onClick={()=>handleAcceptSession(booking.id)}
-                        style={{ width:"100%",background:"#064E3B",color:"#fff",border:"none",borderRadius:10,padding:"10px",fontSize:13,fontWeight:700,cursor:"pointer" }}>
-                        ✅ Accept & Start
-                      </button>
-                    </div>
-                  )}
-                  {booking.status==="confirmed" && booking.session_start_time && booking.session_accepted && (
-                    <StudentSessionClock startTime={booking.session_start_time}/>
-                  )}
-                  {booking.status==="confirmed" && !booking.session_start_time && (
-                    <p style={{ fontSize:12,color:"#9CA3AF",textAlign:"center",margin:0,fontStyle:"italic" }}>Waiting for your tutor to start the session</p>
-                  )}
-                  {booking.status==="completed"&&(
-                    <a href={`/rating?bookingId=${booking.id}`} className="btn-primary" style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:6,width:"100%",background:"#FEF3C7",color:"#92400E",borderRadius:12,padding:"13px",fontSize:13,fontWeight:700,textDecoration:"none",boxSizing:"border-box" }}>⭐ Rate this session</a>
-                  )}
-                  {booking.status==="pending"&&(
-                    <p style={{ fontSize:12,color:"#B45309",textAlign:"center",margin:0,fontWeight:500,background:"#FFF8EC",borderRadius:10,padding:"10px" }}>⏳ Waiting for tutor confirmation</p>
-                  )}
-                </div>
-              );
-            })}
-
-            {myJobs.length > 0 && (
-              <div style={{ marginTop:8 }}>
-                <p style={{ fontSize:13,fontWeight:700,color:"#374151",margin:"0 0 10px",textTransform:"uppercase",letterSpacing:0.5 }}>My Tutor Requests</p>
-
-                {/* Edit Request Modal */}
-                {editingJob && (
-                  <div style={{ position:"fixed",inset:0,background:"rgba(0,0,0,0.6)",zIndex:300,display:"flex",alignItems:"center",justifyContent:"center",padding:16 }}>
-                    <div style={{ background:"linear-gradient(160deg,#0a6648 0%,#c8d9c2 100%)",borderRadius:24,padding:"28px 20px",width:"100%",maxWidth:420,position:"relative" }}>
-                      
-                      {/* Animation specific to this modal */}
-                      <style>{`@keyframes fadeUpJob{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}.job-in{animation:fadeUpJob 0.35s ease both;}`}</style>
-                      
-                      {/* Translucent Close Button */}
-                      <button onClick={()=>setEditingJob(null)} style={{ position:"absolute",top:16,right:18,background:"rgba(255,255,255,0.2)",border:"none",borderRadius:"50%",width:32,height:32,fontSize:16,color:"#fff",cursor:"pointer",zIndex:1 }}>✕</button>
-
-                      {/* Inner White Card with Animation */}
-                      <div className="job-in" style={{ background:"#fff",borderRadius:18,padding:"22px 18px" }}>
-                        
-                        {/* Header matching profile wizard */}
-                        <div style={{ textAlign:"center",marginBottom:18 }}>
-                          <div style={{ fontSize:38,marginBottom:8 }}>✏️</div>
-                          <h3 style={{ fontSize:17,fontWeight:700,color:"#064E3B",margin:"0 0 4px" }}>Edit Request</h3>
-                          <p style={{ fontSize:12,color:"#888",margin:0 }}>Update your budget or notes</p>
-                        </div>
-
-                        <div style={{ display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:14 }}>
-                          <div>
-                            <p style={{ fontSize:12,color:"#888",margin:"0 0 6px",textTransform:"uppercase",letterSpacing:0.5,fontWeight:600 }}>Min (ETB)</p>
-                            <div style={{ display:"flex",alignItems:"center",border:"1px solid #e5e7eb",borderRadius:10,padding:"10px 14px" }}>
-                              <input type="number" value={editingJob.budgetMin} onChange={e=>setEditingJob(j=>({...j,budgetMin:e.target.value}))} onKeyDown={e=>["-","e","+"].includes(e.key)&&e.preventDefault()}
-                                style={{ border:"none",outline:"none",fontSize:15,width:"100%",color:"#064E3B",fontWeight:700,background:"transparent" }}/>
-                            </div>
-                          </div>
-                          <div>
-                            <p style={{ fontSize:12,color:"#888",margin:"0 0 6px",textTransform:"uppercase",letterSpacing:0.5,fontWeight:600 }}>Max (ETB)</p>
-                            <div style={{ display:"flex",alignItems:"center",border:"1px solid #e5e7eb",borderRadius:10,padding:"10px 14px" }}>
-                              <input type="number" value={editingJob.budgetMax} onChange={e=>setEditingJob(j=>({...j,budgetMax:e.target.value}))} onKeyDown={e=>["-","e","+"].includes(e.key)&&e.preventDefault()}
-                                style={{ border:"none",outline:"none",fontSize:15,width:"100%",color:"#064E3B",fontWeight:700,background:"transparent" }}/>
-                            </div>
-                          </div>
-                        </div>
-
-                        <p style={{ fontSize:12,color:"#888",margin:"0 0 6px",textTransform:"uppercase",letterSpacing:0.5,fontWeight:600 }}>Notes</p>
-                        <div style={{ border:"1px solid #e5e7eb",borderRadius:10,padding:"12px 14px",marginBottom:20 }}>
-                           <textarea value={editingJob.notes} onChange={e=>setEditingJob(j=>({...j,notes:e.target.value}))} rows={4}
-                             style={{ border:"none",outline:"none",fontSize:14,width:"100%",color:"#111",resize:"none",boxSizing:"border-box",lineHeight:1.5,background:"transparent" }}/>
-                        </div>
-                        
-                        {/* Button matching profile wizard */}
-                        <button onClick={handleSaveEditJob}
-                          style={{ width:"100%",background:"#064E3B",color:"#fff",border:"none",borderRadius:12,padding:"13px",fontSize:15,fontWeight:700,cursor:"pointer" }}>
-                          Save Changes ✓
+                    {app.status === "accepted" ? (
+                      tutorPhone && (
+                        <a href={`tel:${tutorPhone}`}
+                          style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:6,width:"100%",background:"#064E3B",color:"#fff",borderRadius:10,padding:"9px",fontSize:12,fontWeight:700,textDecoration:"none",boxSizing:"border-box" }}>
+                          📞 Contact {tutorName.split(" ")[0]}
+                        </a>
+                      )
+                    ) : app.status === "rejected" ? (
+                      <div style={{ background:"#FEE2E2", borderRadius:8, padding:"6px", textAlign:"center" }}>
+                        <span style={{ fontSize:11, color:"#EF4444", fontWeight:600 }}>Declined</span>
+                      </div>
+                    ) : (
+                      <div style={{ display:"flex", gap:8 }}>
+                        <button onClick={() => handleRejectBid(app.id, job.id)}
+                          style={{ flex:1, background:"#fff", border:"1.5px solid #FEE2E2", color:"#EF4444", borderRadius:10, padding:"9px", fontSize:12, fontWeight:600, cursor:"pointer" }}>
+                          ✕ Reject
+                        </button>
+                        <button onClick={() => handleAcceptBid(app.id, job.id)}
+                          style={{ flex:1, background:"#064E3B", color:"#fff", border:"none", borderRadius:10, padding:"9px", fontSize:12, fontWeight:600, cursor:"pointer" }}>
+                          ✓ Accept
                         </button>
                       </div>
-                    </div>
+                    )}
                   </div>
-                )}
+                );
+              })}
+            </div>
+          )}
 
-                {myJobs.map(job => {
-                  const apps = jobApplications[job.id] || [];
-                  const isExpanded = expandedJob === job.id;
-                  return (
-                    <div key={job.id} style={{ background:"#fff",borderRadius:14,padding:"14px 16px",marginBottom:12,boxShadow:"0 2px 8px rgba(0,0,0,0.05)",border:`1.5px solid ${job.status==="open"?"#D97706":"#e5e7eb"}` }}>
-                      <div style={{ display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:8 }}>
-                        <div>
-                          <span style={{ fontSize:14,fontWeight:700,color:"#064E3B" }}>{job.subject}</span>
-                          <span style={{ fontSize:12,color:"#888",marginLeft:8 }}>{job.grade_level}</span>
-                        </div>
-                        <span style={{ fontSize:11,padding:"3px 10px",borderRadius:20,background:job.status==="open"?"#FEF9C3":"#F3F4F6",color:job.status==="open"?"#713F12":"#9CA3AF",fontWeight:600 }}>
-                          {job.status==="open"?"🟡 Open":"Closed"}
-                        </span>
-                      </div>
-                      <p style={{ fontSize:12,color:"#888",margin:"0 0 4px" }}>
-                        {job.days_per_week}x/week · {job.budget_min?.toLocaleString()}–{job.budget_max?.toLocaleString()} ETB/mo
-                        {job.sub_city && ` · ${job.sub_city}`}
-                      </p>
-                      {job.notes && <p style={{ fontSize:12,color:"#555",margin:"4px 0 8px",fontStyle:"italic" }}>{job.notes}</p>}
-
-                      {/* Bids toggle button */}
-                      <button onClick={() => setExpandedJob(isExpanded ? null : job.id)}
-                        style={{ marginTop:10,width:"100%",background:apps.length>0?"#064E3B":"#f3f4f6",color:apps.length>0?"#fff":"#9CA3AF",border:"none",borderRadius:10,padding:"11px 14px",fontSize:13,fontWeight:700,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"space-between" }}>
-                        <span>{apps.length > 0 ? `🎯 ${apps.length} bid${apps.length>1?"s":""} received` : "📭 No bids yet"}</span>
-                        {apps.length > 0 && <span style={{ fontSize:12,opacity:0.75 }}>{isExpanded?"▲ Hide":"▼ View"}</span>}
-                      </button>
-
-                      {/* Bids list */}
-                      {isExpanded && apps.length > 0 && (
-                        <div style={{ marginTop:10 }}>
-                          {apps.map((app) => {
-                            const tutorName = app.tutor_profiles?.users?.full_name ?? "Tutor";
-                            const tutorPhone = app.tutor_profiles?.users?.phone_number;
-                            const tutorRate = app.tutor_profiles?.hourly_rate;
-                            const tutorCity = app.tutor_profiles?.sub_city;
-                            return (
-                              <div key={app.id} style={{ background:"#F9FAFB",borderRadius:12,padding:"14px",marginBottom:10,border:"1px solid #E5E7EB" }}>
-                                <div style={{ display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:10 }}>
-                                  <div style={{ display:"flex",alignItems:"center",gap:10 }}>
-                                    <div style={{ width:40,height:40,borderRadius:"50%",background:"#064E3B",display:"flex",alignItems:"center",justifyContent:"center",color:"#fff",fontWeight:700,fontSize:16,flexShrink:0 }}>
-                                      {tutorName.charAt(0)}
-                                    </div>
-                                    <div>
-                                      <p style={{ fontWeight:700,fontSize:14,color:"#111",margin:0 }}>{tutorName}</p>
-                                      {tutorCity && <p style={{ fontSize:11,color:"#9CA3AF",margin:"2px 0 0" }}>📍 {tutorCity}</p>}
-                                    </div>
-                                  </div>
-                                  <div style={{ textAlign:"right" }}>
-                                    {app.bid_amount ? (
-                                      <p style={{ fontSize:17,fontWeight:700,color:"#064E3B",margin:0 }}>{app.bid_amount.toLocaleString()} <span style={{ fontSize:11,color:"#9CA3AF",fontWeight:400 }}>ETB/mo</span></p>
-                                    ) : tutorRate ? (
-                                      <p style={{ fontSize:14,fontWeight:700,color:"#064E3B",margin:0 }}>{tutorRate} <span style={{ fontSize:11,color:"#9CA3AF",fontWeight:400 }}>ETB/hr</span></p>
-                                    ) : null}
-                                  </div>
-                                </div>
-                                
-                                {app.message && (
-                                  <p style={{ fontSize:13,color:"#555",margin:"0 0 10px",lineHeight:1.6,background:"#fff",borderRadius:8,padding:"10px 12px",borderLeft:"3px solid #064E3B" }}>
-                                    "{app.message}"
-                                  </p>
-                                )}
-
-                                {/* Dynamic Action Buttons based on Status */}
-                                {app.status === "accepted" ? (
-                                  tutorPhone && (
-                                    <a href={`tel:${tutorPhone}`}
-                                      style={{ display:"flex",alignItems:"center",justifyContent:"center",gap:6,width:"100%",background:"#064E3B",color:"#fff",borderRadius:10,padding:"11px",fontSize:13,fontWeight:700,textDecoration:"none",boxSizing:"border-box" }}>
-                                      📞 Contact {tutorName.split(" ")[0]}
-                                    </a>
-                                  )
-                                ) : app.status === "rejected" ? (
-                                  <div style={{ background:"#FEE2E2", borderRadius:8, padding:"8px", textAlign:"center" }}>
-                                    <span style={{ fontSize:12, color:"#EF4444", fontWeight:600 }}>Declined</span>
-                                  </div>
-                                ) : (
-                                  <div style={{ display:"flex", gap:10, marginTop:12 }}>
-                                    <button onClick={() => handleRejectBid(app.id, job.id)}
-                                      style={{ flex:1, background:"#fff", border:"1.5px solid #FEE2E2", color:"#EF4444", borderRadius:10, padding:"10px", fontSize:13, fontWeight:600, cursor:"pointer" }}>
-                                      ✕ Reject
-                                    </button>
-                                    <button onClick={() => handleAcceptBid(app.id, job.id)}
-                                      style={{ flex:1, background:"#064E3B", color:"#fff", border:"none", borderRadius:10, padding:"10px", fontSize:13, fontWeight:600, cursor:"pointer" }}>
-                                      ✓ Accept
-                                    </button>
-                                  </div>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      {job.status==="open" && (
-                        <div style={{ display:"flex", gap:8, marginTop:12 }}>
-                          <button onClick={()=>setEditingJob({ jobId:job.id, budgetMin:job.budget_min||"", budgetMax:job.budget_max||"", notes:job.notes||"" })} 
-                            style={{ flex:1, background:"#F3F4F6", border:"none", borderRadius:10, padding:"9px", fontSize:12, color:"#374151", cursor:"pointer", fontWeight:600 }}>
-                            ✏️ Edit Request
-                          </button>
-                          <button onClick={()=>handleCloseJob(job.id)} 
-                            style={{ flex:1, background:"#fff", border:"1.5px solid #E5E7EB", borderRadius:10, padding:"9px", fontSize:12, color:"#6B7280", cursor:"pointer", fontWeight:600 }}>
-                            Close Request
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
+          {job.status==="open" && (
+            <div style={{ display:"flex", gap:8, marginTop:10 }}>
+              <button onClick={()=>setEditingJob({ jobId:job.id, budgetMin:job.budget_min||"", budgetMax:job.budget_max||"", notes:job.notes||"" })}
+                style={{ flex:1, background:"#F3F4F6", border:"none", borderRadius:10, padding:"8px", fontSize:11, color:"#374151", cursor:"pointer", fontWeight:600 }}>
+                ✏️ Edit
+              </button>
+              <button onClick={()=>handleCloseJob(job.id)}
+                style={{ flex:1, background:"#fff", border:"1.5px solid #E5E7EB", borderRadius:10, padding:"8px", fontSize:11, color:"#6B7280", cursor:"pointer", fontWeight:600 }}>
+                Close
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    })}
+  </div>
+)}
 
         {/* ── PROFILE ──────────────────────────────────────────────────── */}
         {activeTab === "profile" && (
